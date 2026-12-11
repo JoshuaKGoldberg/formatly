@@ -67,8 +67,8 @@ importers:
         specifier: 10.5.2
         version: 10.5.2
       dprint:
-        specifier: 0.65.0
-        version: 0.65.0
+        specifier: 0.66.3
+        version: 0.66.3
       eslint:
         specifier: 10.16.0
         version: 10.16.0(jiti@2.7.0)
@@ -565,98 +565,98 @@ packages:
     resolution: {integrity: sha512-LY1lFiZLTQF/ma1ilfKmRmFmEOw0RfYhyl0UMhY7/d93b+kiDMhxP/9Qir4+5LyiRncaE3++ZcWno9Hya+ssRg==}
     engines: {node: '>=20'}
 
-  '@dprint/android-arm64@0.65.0':
-    resolution: {integrity: sha512-BEE0RLN+yjDZnPHnw/c+QUk6l0YIIoQP/dqbw5WjYWsl0AC5htu/6f9gIYFdtu7H7TzLQhqIQuIq5uRpHEuU3g==}
+  '@dprint/android-arm64@0.66.3':
+    resolution: {integrity: sha512-G9vOt/7iHEQSGtxAocvRJRnBEoPp+Mfk3MFZ9z43tQ6Fi6jS1hDVv7jd0fjNEwPHmVqyH7l+yBrLotnJtXxUjQ==}
     cpu: [arm64]
     os: [android]
 
-  '@dprint/android-x64@0.65.0':
-    resolution: {integrity: sha512-oYA0/qqXwY+invZ2+l+7RyzPS3yH96ERh2PL6BWwBMKUSg9IoI/o+O9sgbQRb5UudqGQXq0QBf1uQLRA3u3M9w==}
+  '@dprint/android-x64@0.66.3':
+    resolution: {integrity: sha512-iV+BWdJr+ln7oEX/gqQ3OilBCgFrhPOYHAXSiFdnfko3OhvkJ1NJLxq0Et7clqJWujR5iEOzSWnle0ch6IFQag==}
     cpu: [x64]
     os: [android]
 
-  '@dprint/darwin-arm64@0.65.0':
-    resolution: {integrity: sha512-bfkOminRCL4/chnj9hsQGyWz4S8h2WS32D1wlO5QCVwZU0SEpoGpo1ih8yDfIY/XL+RWfM5ygCtqdarnQ/nrFA==}
+  '@dprint/darwin-arm64@0.66.3':
+    resolution: {integrity: sha512-hBzZSVP6pJJaSipUIK2+NgfAvRarPt6Vf8Bj/z8R0GYqEVUOIJ0cwGk8OF5i8aurflMVI1sSJDG/1/Fza2LP7Q==}
     cpu: [arm64]
     os: [darwin]
 
-  '@dprint/darwin-x64@0.65.0':
-    resolution: {integrity: sha512-9hsmOWv7V69oILyPtK4xHoqKyT3C2QG4pAL2wHis5vPkQ99iGWNiEd8M5EQhObWzSK59ud/6MrwMRpK2IGeMVw==}
+  '@dprint/darwin-x64@0.66.3':
+    resolution: {integrity: sha512-iagyaGFckZAmGonDEsgKWXBAyFDrqsI4yew0zup7pZnHyzMdw26usbkYdE9TGl3/b02FhdhyKqUIDWsjFsrivw==}
     cpu: [x64]
     os: [darwin]
 
-  '@dprint/freebsd-arm64@0.65.0':
-    resolution: {integrity: sha512-2qGBfSn7PgxDJ4BXkp9YBQkzdx2oUdZPljBSxJ+vUYHlJ5nhXDuQwSY6anY1tQbFUOYKJ++7NO/7VPfYDrkrIQ==}
+  '@dprint/freebsd-arm64@0.66.3':
+    resolution: {integrity: sha512-OEPumlS31Q26IUjbJjrj/OY0hqkzIXhr32l98ESqPtEpJVHWCPwJhC9UWWZtrDbHLkBe8q11hVriT4q14xIHQw==}
     cpu: [arm64]
     os: [freebsd]
 
-  '@dprint/freebsd-x64@0.65.0':
-    resolution: {integrity: sha512-oOD/AZUyBGI5Fu1SWcoTBtk2KrTMzCupOTSN7bzZBQhxwzxufcirrfy0W/IX89S4yU578PvaCdEdgueqs9DGkg==}
+  '@dprint/freebsd-x64@0.66.3':
+    resolution: {integrity: sha512-4yO5KnPXcbkUwiZ1Qbqi/E7a5ZTNcASCtxkhfKVRpE8ou46I3aSQ+704YAS3PR+Z+pi7/DqkKSWgaoDVtC6YlA==}
     cpu: [x64]
     os: [freebsd]
 
-  '@dprint/linux-arm64-glibc@0.65.0':
-    resolution: {integrity: sha512-veuVnT240iB2Ysy1RcieOKMT4PAKMv8wmUa3qAIm1zDIVSxWRuaYDECLuqGKnM3LhFmK/MDEk3fVth5K4A9OtA==}
+  '@dprint/linux-arm64-glibc@0.66.3':
+    resolution: {integrity: sha512-ctjITfL+AiZgLw01z7LlOy/GXUKQOhWS1JZsp+mFEh/Loon3YYAZN4aFnOQmV5hEXfw6itiOsJVqqWcPK17VVg==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@dprint/linux-arm64-musl@0.65.0':
-    resolution: {integrity: sha512-FAyIptI7XKv6Fh7GUDJO7vnB7qP+bf6XTr2Gzz0k/hGzD1SN6EhKmi7OHXIf4SeojtVZc6gwSL1jknRbMsrZLQ==}
+  '@dprint/linux-arm64-musl@0.66.3':
+    resolution: {integrity: sha512-oY26JiK9up+33myj679zIBstt3lgObFEPGeXY3mtu/o1eISDr4B82UbdTM1OHjaudc1/0K94dfEbQbNIIEx6bA==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@dprint/linux-loong64-glibc@0.65.0':
-    resolution: {integrity: sha512-aVMSJuq2LKfEk8mxLzuWOkj8q+qamednMpmiWtIwJzqAw0zGth0HrTukR7zpyv6LwQxE5A3ezwZTlaSHcmqOWA==}
+  '@dprint/linux-loong64-glibc@0.66.3':
+    resolution: {integrity: sha512-n8JcugIR4s9IEpiX6ICkzEg0QtIWSPzJ/jsXsCqaM0eaZM5q4NS8D+pnPzp2/J49pAamFIErC6hk8N0yuxyVhA==}
     cpu: [loong64]
     os: [linux]
     libc: [glibc]
 
-  '@dprint/linux-loong64-musl@0.65.0':
-    resolution: {integrity: sha512-ndMc3Ln8Fz8BrZ5Wlmuc9fb+zdAWoPccimMF0rFVPOUUmbipHynWl9l/FFIEQrZfMoyyKcZUtH27RN8ripvi5A==}
+  '@dprint/linux-loong64-musl@0.66.3':
+    resolution: {integrity: sha512-WLafVjwZ2su/VUv0sZyLvPTJN2D0ZqOEh46JCiSOLIeNCsf337sm3F3CZpOJsB5BbI4ZGPbmGYmHrKdlKlbeBg==}
     cpu: [loong64]
     os: [linux]
     libc: [musl]
 
-  '@dprint/linux-ppc64-glibc@0.65.0':
-    resolution: {integrity: sha512-nZgokeKrkOzDzcZeNEuMu13EXi1dt6rF25+ltHS9o57DLlM0XKdOhf2Iyo3qxFZtBBt+43Zkr7DaT4ljafI/Ow==}
+  '@dprint/linux-ppc64-glibc@0.66.3':
+    resolution: {integrity: sha512-/0OSquodrrZ49qmvyS+mAdqUO+CSoF2KSmWdGXQ0IqUujpO+9YVLbedmGZMQmOphHhSyHH6w1rD0ULXX5k/Vpw==}
     cpu: [ppc64]
     os: [linux]
     libc: [glibc]
 
-  '@dprint/linux-ppc64-musl@0.65.0':
-    resolution: {integrity: sha512-RJIs8iM4xc7XpCgYhh3S5kPsb/KEj91Ea4XFZ4hbndU7hT/+pnGCe8j8H9z9T4hw6WWJEdNwxJpPm9r0IwxluA==}
+  '@dprint/linux-ppc64-musl@0.66.3':
+    resolution: {integrity: sha512-0Psitt2k52KTj8+QxQrL6stRRbl4JEVvGJiONABoIcPWAQbhX4vgcR6FBcH/QV2NNbYSdPQwKElcXMUb5xFu+g==}
     cpu: [ppc64]
     os: [linux]
     libc: [musl]
 
-  '@dprint/linux-riscv64-glibc@0.65.0':
-    resolution: {integrity: sha512-bSQdJNW91GUeecmUoWeQg7kXWChWxKSZTGCJS9ZwS7/T9yL89H4a7ZxgotBAYOF1bH08nEiySbYeKypXNNVLpQ==}
+  '@dprint/linux-riscv64-glibc@0.66.3':
+    resolution: {integrity: sha512-vj6C4Me7K8KGKzDVadsdXn2bkjNsxlcjECP/5eeG7En7YKIVCEwwWB3LDJMvhdg3OyfpZxyTqPBBFOgoH/a6eA==}
     cpu: [riscv64]
     os: [linux]
     libc: [glibc]
 
-  '@dprint/linux-riscv64-musl@0.65.0':
-    resolution: {integrity: sha512-NCYhmZQ8qFHhzahGP2bqag98lNlMlfumMUIL1p78TROCcmeDx/jf4xMwp9r92CbG4vxjicaFVCBRJdloKXlgiA==}
+  '@dprint/linux-riscv64-musl@0.66.3':
+    resolution: {integrity: sha512-wTJig0lxmeAwjXskaJWhyLdH9lzXWpBKop5I93bez/LmcMw/67Jo/s0zQUxcYlQYEOjxLuk2kqHwCb7QDUxghA==}
     cpu: [riscv64]
     os: [linux]
     libc: [musl]
 
-  '@dprint/linux-s390x-glibc@0.65.0':
-    resolution: {integrity: sha512-qlOTzlUacVDzgPAUX/UIw5ZHiDj1Z1i990NzhFdLJiUYg5+NFCmAtMKORB2e/JQZ8I2V3xpHXUgIlCryKe4ngQ==}
+  '@dprint/linux-s390x-glibc@0.66.3':
+    resolution: {integrity: sha512-KXWjmqI6OKg2R4McX8J485HoUNRlGv3JhXD5FhaFFTBVqJ4wW/bs6X0qVNIWi0W1/GvQedmA3mP4C3IkplCj9Q==}
     cpu: [s390x]
     os: [linux]
     libc: [glibc]
 
-  '@dprint/linux-x64-glibc@0.65.0':
-    resolution: {integrity: sha512-edcSFtFrpH/X/j0stOHsPLt4FCDERZ7ov5zKnFUi/kOb7BVt3ffq2aHsLEPmQsVsifZRavM8M3GIcHNzGQvYSw==}
+  '@dprint/linux-x64-glibc@0.66.3':
+    resolution: {integrity: sha512-b89y6CU68YJlFFoy1v3nR+4ShmS13RT/0aIW1wzeTUgPT9IwuP/RzvAogkanOqVfyUco81gDcxR47EUAme5O6Q==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@dprint/linux-x64-musl@0.65.0':
-    resolution: {integrity: sha512-8KM8bdLsDd2orYtkBvFFGsL0iNMbckPSIJAQvi/k77qz2uX2i6EokGYP2AzUchNBDsEPypURxcICh6IDRzWNgQ==}
+  '@dprint/linux-x64-musl@0.66.3':
+    resolution: {integrity: sha512-qmz/FKE32HlGyv2nrtNL5iEErVNwQdkehuHGSwL8qRSYnuk08jsJZLvQ8hVjTpsIfZBJOkAlYcxBU8piK7gMbQ==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
@@ -664,13 +664,13 @@ packages:
   '@dprint/typescript@0.101.0':
     resolution: {integrity: sha512-UesK6sSHYFaQW8T1nbvjXTKm63dgbkobApw/AGRyovP+MnlqkgEM+GfVYnBP/b0GWmaBmk/GOkoR4j9DVSrAnQ==}
 
-  '@dprint/win32-arm64@0.65.0':
-    resolution: {integrity: sha512-sdJYY9U1je/K10rgfB+T/W4Bza+pHanvvJt+WWFsS2zaphAU3ZqgaJLbboXykR1sr8BoZoXQmP6FhGZP+1qGEg==}
+  '@dprint/win32-arm64@0.66.3':
+    resolution: {integrity: sha512-56bSheV+aOBkKBxCW4bxHcIq+njIEkCaDdVSIL2SeY1dFyItOHGLZ8RKB6Wo2X0q8zgpQv0ekIkjaEFdsf1fbg==}
     cpu: [arm64]
     os: [win32]
 
-  '@dprint/win32-x64@0.65.0':
-    resolution: {integrity: sha512-o7QJa5Idq6VocfyXLsXTuJUZF9OBipDEzCcjqRZQWzb1AdxZigwt6jTZeliyclkfsCuCtYc8678DUVe53uGpGw==}
+  '@dprint/win32-x64@0.66.3':
+    resolution: {integrity: sha512-aqysXFDdCMszvQRdlI4L1CMzT382b3tEC++8FbOj8WxaUzHxtdDQNInJx9O8F3eyJZO5KJeLFHa4+FpGhrwxuA==}
     cpu: [x64]
     os: [win32]
 
@@ -2506,13 +2506,14 @@ packages:
     resolution: {integrity: sha512-nI4U3TottKAcAD9LLud4Cb7b2QztQMUEfHbvhTH09bqXTxnSie8WnjPALV/WMCrJZ6UV/qHJ6L03OqO3LcdYZw==}
     engines: {node: '>=12'}
 
-  dprint@0.65.0:
-    resolution: {integrity: sha512-K7z0wMfGYAQejZ7T4iOMlEaqLtCKnueJsZ4HVjBP9VCik/zS2opp2qxO4lU1zJDhPsyfm3vSoZwulvSDGV0RVw==}
+  dprint@0.66.3:
+    resolution: {integrity: sha512-IQ676qiw+XSzz3RN0SHTNGXz7cLk5FK7/1fTgpbfCjn8R/9xJ5PkdmAtlco7vVwKpTMoXRH2qeKTpsXFJHSQhA==}
     hasBin: true
 
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
     engines: {node: ^22.18.0 || >=24.0.0}
+    deprecated: 'Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration'
     peerDependencies:
       oxc-resolver: '>=11.0.0'
     peerDependenciesMeta:
@@ -4986,63 +4987,63 @@ snapshots:
 
   '@cspell/url@9.8.0': {}
 
-  '@dprint/android-arm64@0.65.0':
+  '@dprint/android-arm64@0.66.3':
     optional: true
 
-  '@dprint/android-x64@0.65.0':
+  '@dprint/android-x64@0.66.3':
     optional: true
 
-  '@dprint/darwin-arm64@0.65.0':
+  '@dprint/darwin-arm64@0.66.3':
     optional: true
 
-  '@dprint/darwin-x64@0.65.0':
+  '@dprint/darwin-x64@0.66.3':
     optional: true
 
-  '@dprint/freebsd-arm64@0.65.0':
+  '@dprint/freebsd-arm64@0.66.3':
     optional: true
 
-  '@dprint/freebsd-x64@0.65.0':
+  '@dprint/freebsd-x64@0.66.3':
     optional: true
 
-  '@dprint/linux-arm64-glibc@0.65.0':
+  '@dprint/linux-arm64-glibc@0.66.3':
     optional: true
 
-  '@dprint/linux-arm64-musl@0.65.0':
+  '@dprint/linux-arm64-musl@0.66.3':
     optional: true
 
-  '@dprint/linux-loong64-glibc@0.65.0':
+  '@dprint/linux-loong64-glibc@0.66.3':
     optional: true
 
-  '@dprint/linux-loong64-musl@0.65.0':
+  '@dprint/linux-loong64-musl@0.66.3':
     optional: true
 
-  '@dprint/linux-ppc64-glibc@0.65.0':
+  '@dprint/linux-ppc64-glibc@0.66.3':
     optional: true
 
-  '@dprint/linux-ppc64-musl@0.65.0':
+  '@dprint/linux-ppc64-musl@0.66.3':
     optional: true
 
-  '@dprint/linux-riscv64-glibc@0.65.0':
+  '@dprint/linux-riscv64-glibc@0.66.3':
     optional: true
 
-  '@dprint/linux-riscv64-musl@0.65.0':
+  '@dprint/linux-riscv64-musl@0.66.3':
     optional: true
 
-  '@dprint/linux-s390x-glibc@0.65.0':
+  '@dprint/linux-s390x-glibc@0.66.3':
     optional: true
 
-  '@dprint/linux-x64-glibc@0.65.0':
+  '@dprint/linux-x64-glibc@0.66.3':
     optional: true
 
-  '@dprint/linux-x64-musl@0.65.0':
+  '@dprint/linux-x64-musl@0.66.3':
     optional: true
 
   '@dprint/typescript@0.101.0': {}
 
-  '@dprint/win32-arm64@0.65.0':
+  '@dprint/win32-arm64@0.66.3':
     optional: true
 
-  '@dprint/win32-x64@0.65.0':
+  '@dprint/win32-x64@0.66.3':
     optional: true
 
   '@emnapi/core@1.11.2':
@@ -6738,27 +6739,27 @@ snapshots:
 
   dotenv@17.4.2: {}
 
-  dprint@0.65.0:
+  dprint@0.66.3:
     optionalDependencies:
-      '@dprint/android-arm64': 0.65.0
-      '@dprint/android-x64': 0.65.0
-      '@dprint/darwin-arm64': 0.65.0
-      '@dprint/darwin-x64': 0.65.0
-      '@dprint/freebsd-arm64': 0.65.0
-      '@dprint/freebsd-x64': 0.65.0
-      '@dprint/linux-arm64-glibc': 0.65.0
-      '@dprint/linux-arm64-musl': 0.65.0
-      '@dprint/linux-loong64-glibc': 0.65.0
-      '@dprint/linux-loong64-musl': 0.65.0
-      '@dprint/linux-ppc64-glibc': 0.65.0
-      '@dprint/linux-ppc64-musl': 0.65.0
-      '@dprint/linux-riscv64-glibc': 0.65.0
-      '@dprint/linux-riscv64-musl': 0.65.0
-      '@dprint/linux-s390x-glibc': 0.65.0
-      '@dprint/linux-x64-glibc': 0.65.0
-      '@dprint/linux-x64-musl': 0.65.0
-      '@dprint/win32-arm64': 0.65.0
-      '@dprint/win32-x64': 0.65.0
+      '@dprint/android-arm64': 0.66.3
+      '@dprint/android-x64': 0.66.3
+      '@dprint/darwin-arm64': 0.66.3
+      '@dprint/darwin-x64': 0.66.3
+      '@dprint/freebsd-arm64': 0.66.3
+      '@dprint/freebsd-x64': 0.66.3
+      '@dprint/linux-arm64-glibc': 0.66.3
+      '@dprint/linux-arm64-musl': 0.66.3
+      '@dprint/linux-loong64-glibc': 0.66.3
+      '@dprint/linux-loong64-musl': 0.66.3
+      '@dprint/linux-ppc64-glibc': 0.66.3
+      '@dprint/linux-ppc64-musl': 0.66.3
+      '@dprint/linux-riscv64-glibc': 0.66.3
+      '@dprint/linux-riscv64-musl': 0.66.3
+      '@dprint/linux-s390x-glibc': 0.66.3
+      '@dprint/linux-x64-glibc': 0.66.3
+      '@dprint/linux-x64-musl': 0.66.3
+      '@dprint/win32-arm64': 0.66.3
+      '@dprint/win32-x64': 0.66.3
 
   dts-resolver@3.0.0(oxc-resolver@11.24.2):
     optionalDependencies:
