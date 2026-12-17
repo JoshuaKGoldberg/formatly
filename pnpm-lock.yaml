@@ -15,8 +15,8 @@ importers:
         specifier: ^1.8.0
         version: 1.9.0
       parse-standard-args:
-        specifier: ^0.3.0
-        version: 0.3.0(@clack/prompts@1.9.0)
+        specifier: ^0.6.0
+        version: 0.6.0
       tinyexec:
         specifier: ^1.3.1
         version: 1.4.0
@@ -3704,6 +3704,10 @@ packages:
     peerDependenciesMeta:
       '@clack/prompts':
         optional: true
+
+  parse-standard-args@0.6.0:
+    resolution: {integrity: sha512-2fFKoQGwUKj78wdv8hIR3xGXVMqDW6hwdLts7rZXn5dcpmFu1VAYAqDYOYutcDyRR6EFhFWk51UpZJ1PiO6U/A==}
+    engines: {node: '>=18.7.0'}
 
   parse-statements@1.0.11:
     resolution: {integrity: sha512-HlsyYdMBnbPQ9Jr/VgJ1YF4scnldvJpJxCVx6KgqPL4dxppsWrJHCIIxQXMJrqGnsRkNPATbeMJ8Yxu7JMsYcA==}
@@ -8214,6 +8218,10 @@ snapshots:
       '@standard-schema/spec': 1.1.0
     optionalDependencies:
       '@clack/prompts': 1.9.0
+
+  parse-standard-args@0.6.0:
+    dependencies:
+      '@standard-schema/spec': 1.1.0
 
   parse-statements@1.0.11: {}
 

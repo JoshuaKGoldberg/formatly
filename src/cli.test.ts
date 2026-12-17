@@ -49,10 +49,12 @@ describe(cli, () => {
 		const result = await cli(["--help"]);
 
 		expect(result).toBe(0);
-		expect(mockLog.mock.calls).toMatchInlineSnapshot(`
-			[
-			  [
-			    "Usage: formatly [--dry-run] <patterns...>
+		expect(mockLog).toHaveBeenCalledTimes(1);
+		expect(String(mockLog.mock.calls[0][0]).replace(version, "<version>"))
+			.toMatchInlineSnapshot(`
+			"formatly <version>
+
+			Usage: formatly [--dry-run] <patterns...>
 
 			Formats files with whatever formatter your project is already using.
 
@@ -62,9 +64,7 @@ describe(cli, () => {
 			Options:
 			      --dry-run  Report the detected formatter and command without formatting
 			  -h, --help     Show this help message
-			  -v, --version  Show formatly's version",
-			  ],
-			]
+			  -v, --version  Show formatly's version"
 		`);
 		expect(mockError).not.toHaveBeenCalled();
 	});
