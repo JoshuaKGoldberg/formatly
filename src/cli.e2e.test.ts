@@ -87,11 +87,17 @@ async function linkPackage(packageName: string) {
 	await fs.mkdir(binDirectory, { recursive: true });
 
 	for (const [name, file] of Object.entries(bins)) {
-		await fs.symlink(
-			path.join(linkDirectory, file),
-			path.join(binDirectory, name),
-			"file",
-		);
+		const target = path.join(linkDirectory, file);
+
+		// npm installs .cmd shims on Windows, and npx stopped running symlinked bins there in Node 26.14.
+		if (process.platform === "win32") {
+			await fs.writeFile(
+				path.join(binDirectory, `${name}.cmd`),
+				`@node "${target}" %*\r\n`,
+			);
+		} else {
+			await fs.symlink(target, path.join(binDirectory, name), "file");
+		}
 	}
 
 	return packageDirectory;
