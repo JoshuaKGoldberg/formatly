@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.1](https://github.com/JoshuaKGoldberg/formatly/compare/0.13.0...0.13.1) (2026-12-19)
+
+### Bug Fixes
+
+- format .astro, .svelte, and .vue files with Biome's CLI ([#790](https://github.com/JoshuaKGoldberg/formatly/issues/790)) ([d4cf2e2](https://github.com/JoshuaKGoldberg/formatly/commit/d4cf2e29095abdc9b59a61109377734aa9451d79)), closes [#788](https://github.com/JoshuaKGoldberg/formatly/issues/788)
+- support Biome 2.6.10 and later in-process ([#791](https://github.com/JoshuaKGoldberg/formatly/issues/791)) ([e5e718c](https://github.com/JoshuaKGoldberg/formatly/commit/e5e718cd2d4da6a692bc418304ea49384434f1cc)), closes [#789](https://github.com/JoshuaKGoldberg/formatly/issues/789), references [#715](https://github.com/JoshuaKGoldberg/formatly/issues/715) [#717](https://github.com/JoshuaKGoldberg/formatly/issues/717)
+
 ## [0.13.0](https://github.com/JoshuaKGoldberg/formatly/compare/0.12.3...0.13.0) (2026-12-19)
 
 ### Features
