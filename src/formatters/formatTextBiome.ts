@@ -21,7 +21,7 @@ interface BiomeApi {
 		openProject(): { projectKey: number };
 
 		/**
-		 * Private in the types, but how ignored files can be detected.
+		 * Private in the types, but how ignored and unsupported files can be detected.
 		 */
 		workspace?: {
 			fileFeatures?(params: {
@@ -115,8 +115,11 @@ async function createInProcessFormatter(
 			projectKey,
 		});
 
-		if (features?.featuresSupported.format === "ignored") {
-			return { formatted: text };
+		switch (features?.featuresSupported.format) {
+			case "fileNotSupported":
+				return { unsupported: true };
+			case "ignored":
+				return { formatted: text };
 		}
 
 		const { content, diagnostics } = biome.formatContent(projectKey, text, {
@@ -203,7 +206,7 @@ export const formatTextBiome: FormatterTextRunner = async (options) => {
 		}
 	}
 
-	return await runPackageFormatterTextCommand(
+	const result = await runPackageFormatterTextCommand(
 		{
 			args: (filePath) => ["format", `--stdin-file-path=${filePath}`],
 			command: "biome",
@@ -211,4 +214,13 @@ export const formatTextBiome: FormatterTextRunner = async (options) => {
 		},
 		options,
 	);
+
+	// Biome prints this for unsupported files and when config disables formatting.
+	// Its code frames indent source lines, so only a line start is the message.
+	return result.error &&
+		/^The content was not formatted because the formatter is currently disabled/m.test(
+			result.error.message,
+		)
+		? { unsupported: true }
+		: result;
 };

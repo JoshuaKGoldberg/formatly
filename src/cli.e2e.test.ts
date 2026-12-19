@@ -1,6 +1,5 @@
 import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
-import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -8,8 +7,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { formatFiles } from "./formatFiles.ts";
 import { formatTextDprint } from "./formatters/formatTextDprint.ts";
+import { linkPackage } from "./tests/linkPackage.ts";
 
-const require = createRequire(import.meta.url);
 const bin = path.join(import.meta.dirname, "..", "bin", "index.mjs");
 const cli = path.join(import.meta.dirname, "..", "dist", "cli.js");
 
@@ -60,49 +59,6 @@ async function isCommandAvailable(command: string) {
 	}
 }
 
-/**
- * Links a package installed in this repository into the temporary project,
- * along with its bin entries, the way a package manager would install it.
- */
-async function linkPackage(packageName: string) {
-	const packageJsonPath = require.resolve(`${packageName}/package.json`);
-	const packageDirectory = path.dirname(packageJsonPath);
-	const packageJson = JSON.parse(
-		await fs.readFile(packageJsonPath, "utf8"),
-	) as {
-		bin?: Record<string, string> | string;
-	};
-	const bins =
-		typeof packageJson.bin === "string"
-			? { [path.basename(packageName)]: packageJson.bin }
-			: (packageJson.bin ?? {});
-
-	const nodeModules = path.join(directory, "node_modules");
-	const linkDirectory = path.join(nodeModules, packageName);
-
-	await fs.mkdir(path.dirname(linkDirectory), { recursive: true });
-	await fs.symlink(packageDirectory, linkDirectory, "dir");
-
-	const binDirectory = path.join(nodeModules, ".bin");
-	await fs.mkdir(binDirectory, { recursive: true });
-
-	for (const [name, file] of Object.entries(bins)) {
-		const target = path.join(linkDirectory, file);
-
-		// npm installs .cmd shims on Windows, and npx stopped running symlinked bins there in Node 26.14.
-		if (process.platform === "win32") {
-			await fs.writeFile(
-				path.join(binDirectory, `${name}.cmd`),
-				`@node "${target}" %*\r\n`,
-			);
-		} else {
-			await fs.symlink(target, path.join(binDirectory, name), "file");
-		}
-	}
-
-	return packageDirectory;
-}
-
 async function readFile(fileName: string) {
 	return await fs.readFile(path.join(directory, fileName), "utf8");
 }
@@ -135,7 +91,7 @@ const denoAvailable = await isCommandAvailable("deno");
 
 describe("cli (end-to-end)", () => {
 	it("formats with Biome when a biome.json exists", async () => {
-		await linkPackage("@biomejs/biome");
+		await linkPackage(directory, "@biomejs/biome");
 		await writeFile("biome.json", "{}\n");
 		await writeFile("index.js", unformatted);
 
@@ -146,7 +102,7 @@ describe("cli (end-to-end)", () => {
 	});
 
 	it("prints the formatter's errors when it fails", async () => {
-		await linkPackage("@biomejs/biome");
+		await linkPackage(directory, "@biomejs/biome");
 		await writeFile("biome.json", "{}\n");
 		await writeFile("index.js", "const value   =\n");
 
@@ -162,7 +118,7 @@ describe("cli (end-to-end)", () => {
 	it("formats with Biome in a pnpm project", async () => {
 		// pnpm may verify installed dependencies before executing bins,
 		// so the linked package is declared the way pnpm would record it.
-		const biomeDirectory = await linkPackage("@biomejs/biome");
+		const biomeDirectory = await linkPackage(directory, "@biomejs/biome");
 		await writeFile(
 			"package.json",
 			JSON.stringify({
@@ -193,8 +149,8 @@ describe("cli (end-to-end)", () => {
 	);
 
 	it("formats with dprint when a dprint.json exists", async () => {
-		await linkPackage("dprint");
-		await linkPackage("@dprint/typescript");
+		await linkPackage(directory, "dprint");
+		await linkPackage(directory, "@dprint/typescript");
 		await writeFile(
 			"dprint.json",
 			JSON.stringify({
@@ -210,7 +166,7 @@ describe("cli (end-to-end)", () => {
 	});
 
 	it("formats with oxfmt when a .oxfmtrc.json exists", async () => {
-		await linkPackage("oxfmt");
+		await linkPackage(directory, "oxfmt");
 		await writeFile(".oxfmtrc.json", "{}\n");
 		await writeFile("index.js", unformatted);
 
@@ -221,7 +177,7 @@ describe("cli (end-to-end)", () => {
 	});
 
 	it("formats with Prettier when a .prettierrc exists", async () => {
-		await linkPackage("prettier");
+		await linkPackage(directory, "prettier");
 		await writeFile(".prettierrc", "{}\n");
 		await writeFile("index.js", unformatted);
 
@@ -235,7 +191,7 @@ describe("cli (end-to-end)", () => {
 	});
 
 	it("skips files Prettier has no parser for", async () => {
-		await linkPackage("prettier");
+		await linkPackage(directory, "prettier");
 		await writeFile(".prettierrc", "{}\n");
 		await writeFile("data.bin", "some data\n");
 		await writeFile("index.js", unformatted);
@@ -250,7 +206,7 @@ describe("cli (end-to-end)", () => {
 	});
 
 	it("exits with an error when Prettier fails to format a file", async () => {
-		await linkPackage("prettier");
+		await linkPackage(directory, "prettier");
 		await writeFile(".prettierrc", "{}\n");
 		await writeFile("index.js", "const value   =\n");
 
@@ -261,7 +217,7 @@ describe("cli (end-to-end)", () => {
 	});
 
 	it("reports the command without formatting when --dry-run is passed", async () => {
-		await linkPackage("prettier");
+		await linkPackage(directory, "prettier");
 		await writeFile(".prettierrc", "{}\n");
 		await writeFile("index.js", unformatted);
 
@@ -276,7 +232,7 @@ describe("cli (end-to-end)", () => {
 	});
 
 	it("passes an option terminator through to the formatter", async () => {
-		await linkPackage("prettier");
+		await linkPackage(directory, "prettier");
 		await writeFile(".prettierrc", "{}\n");
 		await writeFile("index.js", unformatted);
 
@@ -291,7 +247,7 @@ describe("cli (end-to-end)", () => {
 	});
 
 	it("exits with an error without formatting when given an unknown flag", async () => {
-		await linkPackage("prettier");
+		await linkPackage(directory, "prettier");
 		await writeFile(".prettierrc", "{}\n");
 		await writeFile("index.js", unformatted);
 
@@ -320,8 +276,8 @@ describe("cli (end-to-end)", () => {
 
 describe("formatTextDprint (end-to-end)", () => {
 	beforeEach(async () => {
-		await linkPackage("dprint");
-		await linkPackage("@dprint/typescript");
+		await linkPackage(directory, "dprint");
+		await linkPackage(directory, "@dprint/typescript");
 		await writeFile(
 			"dprint.json",
 			JSON.stringify({
@@ -377,15 +333,15 @@ describe("formatTextDprint (end-to-end)", () => {
 describe("formatFiles (end-to-end)", () => {
 	const setups = {
 		biome: async () => {
-			await linkPackage("@biomejs/biome");
+			await linkPackage(directory, "@biomejs/biome");
 			await writeFile("biome.json", "{}\n");
 		},
 		deno: async () => {
 			await writeFile("deno.json", "{}\n");
 		},
 		dprint: async () => {
-			await linkPackage("dprint");
-			await linkPackage("@dprint/typescript");
+			await linkPackage(directory, "dprint");
+			await linkPackage(directory, "@dprint/typescript");
 			await writeFile(
 				"dprint.json",
 				JSON.stringify({
@@ -394,11 +350,11 @@ describe("formatFiles (end-to-end)", () => {
 			);
 		},
 		oxfmt: async () => {
-			await linkPackage("oxfmt");
+			await linkPackage(directory, "oxfmt");
 			await writeFile(".oxfmtrc.json", "{}\n");
 		},
 		prettier: async () => {
-			await linkPackage("prettier");
+			await linkPackage(directory, "prettier");
 			await writeFile(".prettierrc", "{}\n");
 		},
 	};

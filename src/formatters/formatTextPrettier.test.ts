@@ -63,6 +63,40 @@ describe(formatTextPrettier, () => {
 		expect(passedOptions).toBe(options);
 	});
 
+	it("resolves as unsupported when the command can't infer a parser", async () => {
+		mockRequire.mockImplementation(() => {
+			throw new Error("Module not found");
+		});
+		mockRunPackageFormatterTextCommand.mockResolvedValueOnce({
+			error: new Error(
+				`prettier exited with code 2.\n[error] No parser could be inferred for file "${options.filePath}".`,
+			),
+		});
+
+		const actual = await formatTextPrettier(options);
+
+		expect(actual).toEqual({ unsupported: true });
+	});
+
+	it("resolves with the error when the command's code frame contains the unsupported message", async () => {
+		const error = new Error(
+			[
+				"prettier exited with code 2.",
+				`[error] ${options.filePath}: SyntaxError: Unexpected keyword or identifier. (1:1)`,
+				"[error] > 1 | No parser could be inferred",
+				"[error]     | ^",
+			].join("\n"),
+		);
+		mockRequire.mockImplementation(() => {
+			throw new Error("Module not found");
+		});
+		mockRunPackageFormatterTextCommand.mockResolvedValueOnce({ error });
+
+		const actual = await formatTextPrettier(options);
+
+		expect(actual).toEqual({ error });
+	});
+
 	it("formats with the resolved config when requiring prettier succeeds", async () => {
 		const mockPrettier = createMockPrettier();
 		mockRequire.mockReturnValueOnce(mockPrettier);
@@ -101,7 +135,7 @@ describe(formatTextPrettier, () => {
 		expect(mockPrettier.format).not.toHaveBeenCalled();
 	});
 
-	it("resolves with an error when no parser can be inferred", async () => {
+	it("resolves as unsupported when no parser can be inferred", async () => {
 		const mockPrettier = createMockPrettier({
 			ignored: false,
 			inferredParser: null,
@@ -110,11 +144,7 @@ describe(formatTextPrettier, () => {
 
 		const actual = await formatTextPrettier(options);
 
-		expect(actual).toEqual({
-			error: new Error(
-				`No parser could be inferred for file: ${options.filePath}`,
-			),
-		});
+		expect(actual).toEqual({ unsupported: true });
 		expect(mockPrettier.format).not.toHaveBeenCalled();
 	});
 

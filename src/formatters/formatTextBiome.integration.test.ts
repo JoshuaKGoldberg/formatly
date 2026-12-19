@@ -4,6 +4,9 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type * as runFormatterCommand from "./runFormatterCommand.ts";
+
+import { linkPackage } from "../tests/linkPackage.ts";
 import { formatTextBiome } from "./formatTextBiome.ts";
 
 const mockRunPackageFormatterTextCommand = vi.fn();
@@ -142,14 +145,14 @@ describe("formatTextBiome (integration)", () => {
 			expect(mockRunPackageFormatterTextCommand).not.toHaveBeenCalled();
 		});
 
-		it("resolves with an error when Biome can't format the file type", async () => {
+		it("resolves as unsupported when Biome can't format the file type", async () => {
 			const result = await formatTextBiome({
 				cwd: directory,
 				filePath: path.join(directory, "data.unknown"),
 				text,
 			});
 
-			expect(result.error?.message).toContain("data.unknown");
+			expect(result).toEqual({ unsupported: true });
 			expect(mockRunPackageFormatterTextCommand).not.toHaveBeenCalled();
 		});
 
@@ -260,6 +263,62 @@ describe("formatTextBiome (integration)", () => {
 		});
 
 		expect(result).toEqual({ error: new Error("Oh no!") });
+	});
+
+	describe("with only @biomejs/biome installed", () => {
+		beforeEach(async () => {
+			await linkPackage(directory, "@biomejs/biome");
+
+			const actual = await vi.importActual<typeof runFormatterCommand>(
+				"./runFormatterCommand.ts",
+			);
+			mockRunPackageFormatterTextCommand.mockImplementationOnce(
+				actual.runPackageFormatterTextCommand,
+			);
+		});
+
+		it("resolves as unsupported when Biome can't format the file type", async () => {
+			await writeFile("biome.json", "{}");
+
+			const result = await formatTextBiome({
+				cwd: directory,
+				filePath: path.join(directory, "data.unknown"),
+				text,
+			});
+
+			expect(result).toEqual({ unsupported: true });
+		});
+
+		it("resolves as unsupported when the config disables formatting", async () => {
+			await writeFile(
+				"biome.json",
+				JSON.stringify({ formatter: { enabled: false } }),
+			);
+
+			const result = await formatTextBiome({
+				cwd: directory,
+				filePath: path.join(directory, "index.ts"),
+				text,
+			});
+
+			expect(result).toEqual({ unsupported: true });
+		});
+
+		it("resolves with Biome's error when invalid text contains the unsupported message", async () => {
+			await writeFile("biome.json", "{}");
+
+			const result = await formatTextBiome({
+				cwd: directory,
+				filePath: path.join(directory, "index.ts"),
+				text: "The content was not formatted because the formatter is currently disabled\n",
+			});
+
+			expect(result).toEqual({
+				error: expect.objectContaining({
+					message: expect.stringContaining("index.ts"),
+				}),
+			});
+		});
 	});
 
 	it("formats with the command when @biomejs/wasm-nodejs isn't installed", async () => {
