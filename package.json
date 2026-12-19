@@ -40,9 +40,9 @@
 		"zod": "^4.2.0"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.5.14",
+		"@biomejs/biome": "2.6.11",
 		"@biomejs/js-api": "6.1.0",
-		"@biomejs/wasm-nodejs": "2.5.14",
+		"@biomejs/wasm-nodejs": "2.6.11",
 		"@dprint/typescript": "0.101.0",
 		"@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
 		"@eslint/js": "10.0.1",

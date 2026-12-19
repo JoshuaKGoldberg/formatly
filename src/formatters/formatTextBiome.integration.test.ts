@@ -84,19 +84,25 @@ describe("formatTextBiome (integration)", () => {
 			expect(mockRunPackageFormatterTextCommand).not.toHaveBeenCalled();
 		});
 
-		it("leaves files excluded by files.includes unchanged", async () => {
+		it.each([
+			["!ignored", "ignored/index.ts"],
+			["!ignored/**", "ignored/index.ts"],
+			["!**/ignored", "nested/ignored/deep/index.ts"],
+			["!**/*.gen.ts", "nested/index.gen.ts"],
+		])("leaves files excluded by %s unchanged", async (exclude, fileName) => {
 			await writeFile(
 				"biome.json",
-				JSON.stringify({ files: { includes: ["**", "!ignored"] } }),
+				JSON.stringify({ files: { includes: ["**", exclude] } }),
 			);
 
 			const result = await formatTextBiome({
 				cwd: directory,
-				filePath: path.join(directory, "ignored", "index.ts"),
+				filePath: path.join(directory, fileName),
 				text,
 			});
 
 			expect(result).toEqual({ formatted: text });
+			expect(mockRunPackageFormatterTextCommand).not.toHaveBeenCalled();
 		});
 
 		it("formats in-process with a cwd relative to the process cwd", async () => {
@@ -198,6 +204,44 @@ describe("formatTextBiome (integration)", () => {
 			expect(result).toEqual({ formatted: text });
 			expect(mockRunPackageFormatterTextCommand).toHaveBeenCalled();
 		});
+	});
+
+	it.each([
+		["an error", 'new Error("Oh no!")'],
+		["a string", '"Oh no!"'],
+		["an error wrapped by js-api", '{ stackTrace: new Error("Oh no!") }'],
+	])("resolves with an error when Biome throws %s", async (_, thrown) => {
+		for (const packageName of ["biome", "js-api", "wasm-nodejs"]) {
+			const packagePath = path.join("node_modules/@biomejs", packageName);
+
+			await fs.mkdir(path.join(directory, packagePath), { recursive: true });
+			await writeFile(
+				path.join(packagePath, "package.json"),
+				JSON.stringify({ version: "1.0.0" }),
+			);
+		}
+
+		await writeFile(
+			"node_modules/@biomejs/js-api/nodejs.js",
+			`exports.Biome = class {
+				openProject() {
+					return { projectKey: 1 };
+				}
+				workspace = {
+					fileFeatures() {
+						throw ${thrown};
+					},
+				};
+			};`,
+		);
+
+		const result = await formatTextBiome({
+			cwd: directory,
+			filePath: path.join(directory, "index.ts"),
+			text,
+		});
+
+		expect(result).toEqual({ error: new Error("Oh no!") });
 	});
 
 	it("formats with the command when @biomejs/wasm-nodejs isn't installed", async () => {
