@@ -48,6 +48,13 @@ const biomeConfigFileNames = [
 	".biome.jsonc",
 ];
 
+/**
+ * Files whose markup `@biomejs/js-api` drops by default, returning only their
+ * formatted script.
+ * @see https://github.com/JoshuaKGoldberg/formatly/issues/788
+ */
+const commandOnlyExtensions = new Set([".astro", ".svelte", ".vue"]);
+
 const inProcessFormatters = new Map<
 	string,
 	Promise<InProcessFormatter | undefined>
@@ -148,6 +155,17 @@ async function findConfiguration(cwd: string) {
 	}
 }
 
+async function getInProcessFormatter(cwd: string) {
+	let inProcessFormatter = inProcessFormatters.get(cwd);
+
+	if (!inProcessFormatter) {
+		inProcessFormatter = createInProcessFormatter(cwd).catch(() => undefined);
+		inProcessFormatters.set(cwd, inProcessFormatter);
+	}
+
+	return await inProcessFormatter;
+}
+
 function parseJsonc(text: string): unknown {
 	return JSON.parse(
 		text.replaceAll(
@@ -163,16 +181,9 @@ function parseJsonc(text: string): unknown {
  * @see https://github.com/JoshuaKGoldberg/formatly/issues/633
  */
 export const formatTextBiome: FormatterTextRunner = async (options) => {
-	let inProcessFormatter = inProcessFormatters.get(options.cwd);
-
-	if (!inProcessFormatter) {
-		inProcessFormatter = createInProcessFormatter(options.cwd).catch(
-			() => undefined,
-		);
-		inProcessFormatters.set(options.cwd, inProcessFormatter);
-	}
-
-	const format = await inProcessFormatter;
+	const format = commandOnlyExtensions.has(path.extname(options.filePath))
+		? undefined
+		: await getInProcessFormatter(options.cwd);
 
 	if (format) {
 		try {
