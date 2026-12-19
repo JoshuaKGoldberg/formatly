@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.14.0](https://github.com/JoshuaKGoldberg/formatly/compare/0.13.1...0.14.0) (2026-12-19)
+
+### Features
+
+- skip formatting for unsupported files ([#782](https://github.com/JoshuaKGoldberg/formatly/issues/782)) ([9262801](https://github.com/JoshuaKGoldberg/formatly/commit/9262801da137b526ae86686e0db4b81ca0527313)), closes [#792](https://github.com/JoshuaKGoldberg/formatly/issues/792)
+
 ## [0.13.1](https://github.com/JoshuaKGoldberg/formatly/compare/0.13.0...0.13.1) (2026-12-19)
 
 ### Bug Fixes
