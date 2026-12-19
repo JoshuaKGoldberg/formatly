@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.13.0](https://github.com/JoshuaKGoldberg/formatly/compare/0.12.3...0.13.0) (2026-12-19)
+
+### Features
+
+- update parse-standard-args to 0.6.0 ([#781](https://github.com/JoshuaKGoldberg/formatly/issues/781)) ([1a5872f](https://github.com/JoshuaKGoldberg/formatly/commit/1a5872faab93a464d15d4d99159a2528243ebb06)), closes [#780](https://github.com/JoshuaKGoldberg/formatly/issues/780)
+
 ## [0.12.3](https://github.com/JoshuaKGoldberg/formatly/compare/0.12.2...0.12.3) (2026-11-24)
 
 ### Bug Fixes
