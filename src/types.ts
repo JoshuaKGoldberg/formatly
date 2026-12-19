@@ -93,7 +93,10 @@ export interface FormatOptions extends Omit<FormatlyOptions, "dryRun"> {
 }
 
 export type FormatReport =
-	FormatlyReportError | FormatReportFailure | FormatReportResult;
+	| FormatlyReportError
+	| FormatReportFailure
+	| FormatReportResult
+	| FormatReportUnsupported;
 
 export interface FormatReportFailure extends FormatTextResultError {
 	formatter: Formatter;
@@ -101,6 +104,11 @@ export interface FormatReportFailure extends FormatTextResultError {
 }
 
 export interface FormatReportResult extends FormatTextResultFormatted {
+	formatter: Formatter;
+	ran: true;
+}
+
+export interface FormatReportUnsupported extends FormatTextResultUnsupported {
 	formatter: Formatter;
 	ran: true;
 }
@@ -175,16 +183,29 @@ export interface FormatterTextRunnerOptions {
 }
 
 export type FormatTextResult =
-	FormatTextResultError | FormatTextResultFormatted;
+	| FormatTextResultError
+	| FormatTextResultFormatted
+	| FormatTextResultUnsupported;
 
 export interface FormatTextResultError {
 	error: Error;
 	formatted?: never;
+	unsupported?: never;
 }
 
 export interface FormatTextResultFormatted {
 	error?: never;
 	formatted: string;
+	unsupported?: never;
+}
+
+/**
+ * The formatter doesn't support the file's type, so it wasn't formatted.
+ */
+export interface FormatTextResultUnsupported {
+	error?: never;
+	formatted?: never;
+	unsupported: true;
 }
 
 export interface ResolveFormatterOptions {

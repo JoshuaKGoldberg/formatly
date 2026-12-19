@@ -4,13 +4,13 @@ import { Formatter } from "../types.ts";
 import {
 	createCheckCommand,
 	createCheckPackageCommand,
-	createFormatTextPackageCommand,
 	createRunCommand,
 	createRunPackageCommand,
 } from "./createRunCommand.ts";
 import { formatTextBiome } from "./formatTextBiome.ts";
 import { formatTextDeno } from "./formatTextDeno.ts";
 import { formatTextDprint } from "./formatTextDprint.ts";
+import { formatTextOxfmt } from "./formatTextOxfmt.ts";
 import { formatTextPrettier } from "./formatTextPrettier.ts";
 import { SpawnedOutput } from "./runFormatterCommand.ts";
 import { runPrettier } from "./runPrettier.ts";
@@ -123,10 +123,7 @@ export const formatters = [
 			command: "oxfmt",
 			parse: parseLines,
 		}),
-		formatText: createFormatTextPackageCommand({
-			args: (filePath) => ["--stdin-filepath", filePath],
-			command: "oxfmt",
-		}),
+		formatText: formatTextOxfmt,
 		name: "oxfmt",
 		runner: createRunPackageCommand({
 			args: ["--no-error-on-unmatched-pattern"],

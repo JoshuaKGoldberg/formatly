@@ -58,14 +58,10 @@ describe(formatTextDeno, () => {
 		expect(getCommandArgs()).toEqual([["fmt", "--ext", "ts", "-"]]);
 	});
 
-	it("resolves with an error when the file path has no extension", async () => {
+	it("resolves as unsupported when the file path has no extension", async () => {
 		const result = await formatTextDeno({ ...options, filePath: "Dockerfile" });
 
-		expect(result).toEqual({
-			error: new Error(
-				"deno fmt can't infer a file type without an extension: Dockerfile",
-			),
-		});
+		expect(result).toEqual({ unsupported: true });
 		expect(mockRunFormatterTextCommand).not.toHaveBeenCalled();
 	});
 

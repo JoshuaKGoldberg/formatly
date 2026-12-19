@@ -1,20 +1,14 @@
 import type { ResolvedCommand } from "package-manager-detector";
 
-import {
-	FormatterChecker,
-	FormatterRunner,
-	FormatterTextRunner,
-} from "../types.ts";
+import { FormatterChecker, FormatterRunner } from "../types.ts";
 import {
 	FormatCheckCommand,
 	FormatCheckPackageCommand,
-	FormatTextPackageCommand,
 	PackageCommand,
 	runFormatterCheckCommand,
 	runFormatterCommand,
 	runPackageFormatterCheckCommand,
 	runPackageFormatterCommand,
-	runPackageFormatterTextCommand,
 } from "./runFormatterCommand.ts";
 
 export function createCheckCommand(
@@ -28,13 +22,6 @@ export function createCheckPackageCommand(
 ): FormatterChecker {
 	return async (options) =>
 		await runPackageFormatterCheckCommand(command, options);
-}
-
-export function createFormatTextPackageCommand(
-	command: FormatTextPackageCommand,
-): FormatterTextRunner {
-	return async (options) =>
-		await runPackageFormatterTextCommand(command, options);
 }
 
 export function createRunCommand(command: ResolvedCommand): FormatterRunner {

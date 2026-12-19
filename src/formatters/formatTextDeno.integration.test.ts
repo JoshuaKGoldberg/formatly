@@ -41,6 +41,24 @@ describe.skipIf(!denoAvailable && !process.env.CI)(
 			expect(result).toEqual({ formatted: "const value = 1;\n" });
 		});
 
+		it.each([
+			["exists", true],
+			["doesn't exist", false],
+		])(
+			"resolves as unsupported for an extension Deno doesn't know when the file %s",
+			async (_, exists) => {
+				const filePath = path.join(directory, "data.unknown");
+
+				if (exists) {
+					await fs.writeFile(filePath, text);
+				}
+
+				const result = await formatTextDeno({ cwd: directory, filePath, text });
+
+				expect(result).toEqual({ unsupported: true });
+			},
+		);
+
 		it("leaves a file excluded by fmt.exclude unchanged", async () => {
 			const filePath = path.join(directory, "excluded.ts");
 			await fs.writeFile(filePath, text);
