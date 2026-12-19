@@ -110,7 +110,7 @@ describe("formatTextPrettier (integration)", () => {
 		expect(result).toEqual({ formatted: "if (value) {\n\trun()\n}\n" });
 	});
 
-	it("resolves with an error when no parser can be inferred", async () => {
+	it("resolves as unsupported when no parser can be inferred", async () => {
 		const filePath = path.join(directory, "file.unknown");
 
 		const result = await formatTextPrettier({
@@ -119,9 +119,7 @@ describe("formatTextPrettier (integration)", () => {
 			text: "abc",
 		});
 
-		expect(result).toEqual({
-			error: new Error(`No parser could be inferred for file: ${filePath}`),
-		});
+		expect(result).toEqual({ unsupported: true });
 	});
 
 	it("formats with a cwd relative to the process cwd", async () => {

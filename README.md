@@ -96,7 +96,7 @@ import fs from "node:fs/promises";
 
 const report = await format("console.log(123)", { filePath: "src/index.ts" });
 
-if (report.ran && !report.error) {
+if (report.ran && report.formatted !== undefined) {
 	await fs.writeFile("src/index.ts", report.formatted);
 }
 ```
@@ -124,6 +124,10 @@ Resolves with a `FormatReport`, which is one of:
   - `formatted: string`: the formatted text
   - `formatter: Formatter`: as resolved by [`resolveFormatter`](#resolveformatter)
   - `ran: true`
+- `FormatReportUnsupported` if the formatter doesn't support the file's type, such as Prettier without a plugin for it, which is an object containing:
+  - `formatter: Formatter`: as resolved by [`resolveFormatter`](#resolveformatter)
+  - `ran: true`
+  - `unsupported: true`
 
 Text is formatted by piping it through the formatter's CLI, so the formatter must be installed in the project.
 Prettier is instead run in memory using the project's own installed `prettier` package when it can be resolved from `cwd`.
