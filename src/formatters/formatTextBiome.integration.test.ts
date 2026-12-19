@@ -153,6 +153,24 @@ describe("formatTextBiome (integration)", () => {
 			expect(mockRunPackageFormatterTextCommand).not.toHaveBeenCalled();
 		});
 
+		it.each(["astro", "svelte", "vue"])(
+			"formats with the command when the file is an .%s file",
+			async (extension) => {
+				const formatted = "<script>\nlet a = 1;\n</script>\n\n<p>hi</p>\n";
+
+				await writeFile("biome.json", "{}");
+				mockRunPackageFormatterTextCommand.mockResolvedValueOnce({ formatted });
+
+				const result = await formatTextBiome({
+					cwd: directory,
+					filePath: path.join(directory, `index.${extension}`),
+					text: "<script>\nlet a   = 1\n</script>\n\n<p>hi</p>\n",
+				});
+
+				expect(result).toEqual({ formatted });
+			},
+		);
+
 		it("formats with the command when the config is nested", async () => {
 			await writeFile("biome.json", JSON.stringify({ root: false }));
 			mockRunPackageFormatterTextCommand.mockResolvedValueOnce({
