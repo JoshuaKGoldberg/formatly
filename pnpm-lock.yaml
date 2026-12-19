@@ -34,8 +34,8 @@ importers:
         specifier: 2.6.11
         version: 2.6.11
       '@dprint/typescript':
-        specifier: 0.101.0
-        version: 0.101.0
+        specifier: 0.104.2
+        version: 0.104.2
       '@eslint-community/eslint-plugin-eslint-comments':
         specifier: 4.8.1
         version: 4.8.1(eslint@10.16.0(jiti@2.7.0))
@@ -669,8 +669,8 @@ packages:
     os: [linux]
     libc: [musl]
 
-  '@dprint/typescript@0.101.0':
-    resolution: {integrity: sha512-UesK6sSHYFaQW8T1nbvjXTKm63dgbkobApw/AGRyovP+MnlqkgEM+GfVYnBP/b0GWmaBmk/GOkoR4j9DVSrAnQ==}
+  '@dprint/typescript@0.104.2':
+    resolution: {integrity: sha512-ooKrXF45WvXANLV9tjPoHvSTlARz1ZVfqAbuAEcq/El1Kmq3/zvux4HIRoWFFrKzBQ78jq9zZSAOLqQm2VBUEA==}
 
   '@dprint/win32-arm64@0.67.1':
     resolution: {integrity: sha512-qkKuSvEo+G4fLmxdbLveseM47VACqeXOkXu/qXFZCQeyW7HU71SAbmxYbJJR3PVzug2t4rYuZFYKbFXXvYuZUA==}
@@ -5061,7 +5061,7 @@ snapshots:
   '@dprint/linux-x64-musl@0.67.1':
     optional: true
 
-  '@dprint/typescript@0.101.0': {}
+  '@dprint/typescript@0.104.2': {}
 
   '@dprint/win32-arm64@0.67.1':
     optional: true

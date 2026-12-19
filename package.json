@@ -43,7 +43,7 @@
 		"@biomejs/biome": "2.6.11",
 		"@biomejs/js-api": "6.1.0",
 		"@biomejs/wasm-nodejs": "2.6.11",
-		"@dprint/typescript": "0.101.0",
+		"@dprint/typescript": "0.104.2",
 		"@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
 		"@eslint/js": "10.0.1",
 		"@eslint/markdown": "9.0.0",
