@@ -18,7 +18,7 @@ interface BiomeApi {
 			content: string,
 			options: { filePath: string },
 		): { content: string; diagnostics: { description: string }[] };
-		openProject(path?: string): { projectKey: number };
+		openProject(): { projectKey: number };
 
 		/**
 		 * Private in the types, but how ignored files can be detected.
@@ -26,6 +26,7 @@ interface BiomeApi {
 		workspace?: {
 			fileFeatures?(params: {
 				features: ["format"];
+				ignoreKind: "ancestors";
 				path: string;
 				projectKey: number;
 			}): { featuresSupported: { format: string } };
@@ -86,7 +87,10 @@ async function createInProcessFormatter(
 
 	const directory = config?.directory ?? cwd;
 	const biome = new api.Biome();
-	const { projectKey } = biome.openProject(directory);
+
+	// Files are given relative to the config's directory, so the project is opened
+	// without a path. Otherwise Biome doesn't find the directories containing them.
+	const { projectKey } = biome.openProject();
 
 	if (config) {
 		biome.applyConfiguration(projectKey, config.configuration);
@@ -99,6 +103,7 @@ async function createInProcessFormatter(
 			.replaceAll(path.sep, "/");
 		const features = biome.workspace?.fileFeatures?.({
 			features: ["format"],
+			ignoreKind: "ancestors",
 			path: relativePath,
 			projectKey,
 		});
@@ -178,7 +183,12 @@ export const formatTextBiome: FormatterTextRunner = async (options) => {
 		try {
 			return format(options.filePath, options.text);
 		} catch (error) {
-			return { error: (error as { stackTrace: Error }).stackTrace };
+			// @biomejs/js-api wraps most of Biome's errors, but not fileFeatures ones.
+			const cause = (error as { stackTrace?: unknown }).stackTrace ?? error;
+
+			return {
+				error: cause instanceof Error ? cause : new Error(String(cause)),
+			};
 		}
 	}
 
