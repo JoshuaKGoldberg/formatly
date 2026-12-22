@@ -9,6 +9,6 @@ export default {
 		"oxfmt",
 	],
 	ignoreExportsUsedInFile: { interface: true, type: true },
-	project: ["src/**/*.ts!", "!src/tests/**!"],
+	project: ["!src/tests/**!", "src/**/*.ts!"],
 	treatConfigHintsAsErrors: true,
 } satisfies KnipConfig;
