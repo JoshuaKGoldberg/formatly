@@ -46,7 +46,7 @@
 		"@dprint/typescript": "0.104.2",
 		"@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
 		"@eslint/js": "10.0.1",
-		"@eslint/markdown": "9.0.0",
+		"@eslint/markdown": "9.1.0",
 		"@release-it/conventional-changelog": "12.0.0",
 		"@types/node": "26.6.2",
 		"@vitest/coverage-v8": "5.1.0",
