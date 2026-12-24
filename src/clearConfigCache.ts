@@ -6,6 +6,5 @@ import { clearPrettierConfigCache } from "./formatters/requirePrettier.ts";
  * Long-lived processes should call this after formatter config files change.
  */
 export async function clearConfigCache(): Promise<void> {
-	clearBiomeConfigCache();
-	await clearPrettierConfigCache();
+	await Promise.all([clearBiomeConfigCache(), clearPrettierConfigCache()]);
 }

@@ -99,7 +99,7 @@ await clearConfigCache();
 Long-lived processes, such as those with a watch mode, should call this after formatter config files change.
 Otherwise, Prettier and in-process Biome keep using the configs they first loaded.
 
-> Note: Node.js caches imported modules, so changes to JavaScript and TypeScript Prettier configs still need a new process.
+> Note: Node.js caches imported modules, so changes to JavaScript and TypeScript Prettier configs, shared configs, and plugins still need a new process.
 
 #### `format`
 

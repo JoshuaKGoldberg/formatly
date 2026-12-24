@@ -1,6 +1,7 @@
 import * as fs from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { setImmediate } from "node:timers/promises";
 
 import { FormatterTextRunner, FormatTextResult } from "../types.ts";
 import { runPackageFormatterTextCommand } from "./runFormatterCommand.ts";
@@ -19,6 +20,7 @@ interface BiomeApi {
 			options: { filePath: string },
 		): { content: string; diagnostics: { description: string }[] };
 		openProject(): { projectKey: number };
+		shutdown(): void;
 
 		/**
 		 * Private in the types, but how ignored and unsupported files can be detected.
@@ -40,7 +42,10 @@ interface BiomeConfiguration {
 	vcs?: { enabled?: boolean; useIgnoreFile?: boolean };
 }
 
-type InProcessFormatter = (filePath: string, text: string) => FormatTextResult;
+interface InProcessFormatter {
+	format: (filePath: string, text: string) => FormatTextResult;
+	shutdown: () => void;
+}
 
 const biomeConfigFileNames = [
 	"biome.json",
@@ -61,8 +66,19 @@ const inProcessFormatters = new Map<
 	Promise<InProcessFormatter | undefined>
 >();
 
-export function clearBiomeConfigCache() {
+export async function clearBiomeConfigCache() {
+	const clearing = Array.from(inProcessFormatters.values());
 	inProcessFormatters.clear();
+
+	const cleared = await Promise.all(clearing);
+
+	// Calls that were already waiting for a formatter use it before the next task.
+	await setImmediate();
+
+	// Garbage collection alone can take a long time to free Biome's memory.
+	for (const inProcessFormatter of cleared) {
+		inProcessFormatter?.shutdown();
+	}
 }
 
 async function createInProcessFormatter(
@@ -107,7 +123,7 @@ async function createInProcessFormatter(
 		biome.applyConfiguration(projectKey, config.configuration);
 	}
 
-	return (filePath, text) => {
+	const format = (filePath: string, text: string): FormatTextResult => {
 		// @biomejs/js-api only matches config globs against forward-slash paths.
 		const relativePath = path
 			.relative(directory, filePath)
@@ -137,6 +153,13 @@ async function createInProcessFormatter(
 					),
 				}
 			: { formatted: content };
+	};
+
+	return {
+		format,
+		shutdown: () => {
+			biome.shutdown();
+		},
 	};
 }
 
@@ -193,13 +216,15 @@ function parseJsonc(text: string): unknown {
  * @see https://github.com/JoshuaKGoldberg/formatly/issues/633
  */
 export const formatTextBiome: FormatterTextRunner = async (options) => {
-	const format = commandOnlyExtensions.has(path.extname(options.filePath))
+	const inProcessFormatter = commandOnlyExtensions.has(
+		path.extname(options.filePath),
+	)
 		? undefined
 		: await getInProcessFormatter(options.cwd);
 
-	if (format) {
+	if (inProcessFormatter) {
 		try {
-			return format(options.filePath, options.text);
+			return inProcessFormatter.format(options.filePath, options.text);
 		} catch (error) {
 			// @biomejs/js-api wraps most of Biome's errors, but not fileFeatures ones.
 			const cause = (error as { stackTrace?: unknown }).stackTrace ?? error;

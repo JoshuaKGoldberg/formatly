@@ -23,6 +23,26 @@ afterEach(async () => {
 });
 
 describe("clearConfigCache (integration)", () => {
+	it("formats files with a changed Prettier config when the cache was cleared after the change", async () => {
+		const configPath = path.join(directory, ".prettierrc");
+		const filePath = path.join(directory, "index.ts");
+		const formatFile = async () => {
+			await fs.writeFile(filePath, 'const a = "b";\n');
+			// Prettier's CLI only runs in-process when cwd is the process's.
+			const report = await formatly([filePath], { formatter: "prettier" });
+			expect(report).toMatchObject({ result: { code: 0, runner: "virtual" } });
+			return await fs.readFile(filePath, "utf8");
+		};
+
+		await fs.writeFile(configPath, "{}");
+		expect(await formatFile()).toBe('const a = "b";\n');
+
+		await fs.writeFile(configPath, '{ "singleQuote": true }');
+		await clearConfigCache();
+
+		expect(await formatFile()).toBe("const a = 'b';\n");
+	});
+
 	it.each<[FormatterName, string, object, string[]]>([
 		[
 			"biome",
@@ -60,23 +80,31 @@ describe("clearConfigCache (integration)", () => {
 		},
 	);
 
-	it("formats files with a changed Prettier config when the cache was cleared after the change", async () => {
-		const configPath = path.join(directory, ".prettierrc");
-		const filePath = path.join(directory, "index.ts");
-		const formatFile = async () => {
-			await fs.writeFile(filePath, 'const a = "b";\n');
-			// Prettier's CLI only runs in-process when cwd is the process's.
-			const report = await formatly([filePath], { formatter: "prettier" });
-			expect(report).toMatchObject({ result: { code: 0, runner: "virtual" } });
-			return await fs.readFile(filePath, "utf8");
-		};
+	it("finishes in-flight Biome formatting when the cache is cleared during it", async () => {
+		for (const name of ["biome", "js-api", "wasm-nodejs"]) {
+			await linkPackage(directory, `@biomejs/${name}`);
+		}
 
-		await fs.writeFile(configPath, "{}");
-		expect(await formatFile()).toBe('const a = "b";\n');
+		const formatText = async () =>
+			await format("const a = 'b'\n", {
+				cwd: directory,
+				filePath: "index.ts",
+				formatter: "biome",
+			});
 
-		await fs.writeFile(configPath, '{ "singleQuote": true }');
-		await clearConfigCache();
+		const reports: Promise<unknown>[] = [];
 
-		expect(await formatFile()).toBe("const a = 'b';\n");
+		for (let round = 0; round < 20; round += 1) {
+			reports.push(formatText(), clearConfigCache(), formatText());
+			await Promise.resolve();
+		}
+
+		const formatted = (await Promise.all(reports)).filter(Boolean);
+
+		expect(formatted).toHaveLength(40);
+
+		for (const report of formatted) {
+			expect(report).toMatchObject({ formatted: 'const a = "b";\n' });
+		}
 	});
 });
