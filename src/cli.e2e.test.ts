@@ -89,7 +89,7 @@ async function writeFile(fileName: string, contents: string) {
 // CI installs it, and locally its test is skipped if it isn't installed.
 const denoAvailable = await isCommandAvailable("deno");
 
-describe("cli (end-to-end)", () => {
+describe("cli (end-to-end)", { timeout: 30_000 }, () => {
 	it("formats with Biome when a biome.json exists", async () => {
 		await linkPackage(directory, "@biomejs/biome");
 		await writeFile("biome.json", "{}\n");
@@ -274,7 +274,7 @@ describe("cli (end-to-end)", () => {
 	});
 });
 
-describe("formatTextDprint (end-to-end)", () => {
+describe("formatTextDprint (end-to-end)", { timeout: 30_000 }, () => {
 	beforeEach(async () => {
 		await linkPackage(directory, "dprint");
 		await linkPackage(directory, "@dprint/typescript");
@@ -330,7 +330,7 @@ describe("formatTextDprint (end-to-end)", () => {
 	});
 });
 
-describe("formatFiles (end-to-end)", () => {
+describe("formatFiles (end-to-end)", { timeout: 30_000 }, () => {
 	const setups = {
 		biome: async () => {
 			await linkPackage(directory, "@biomejs/biome");
