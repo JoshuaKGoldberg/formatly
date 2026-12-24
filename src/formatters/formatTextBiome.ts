@@ -76,8 +76,11 @@ export async function clearBiomeConfigCache() {
 	await setImmediate();
 
 	// Garbage collection alone can take a long time to free Biome's memory.
+	// Shutting down throws if Biome previously crashed, such as from a stack overflow.
 	for (const inProcessFormatter of cleared) {
-		inProcessFormatter?.shutdown();
+		wrapSafe(() => {
+			inProcessFormatter?.shutdown();
+		});
 	}
 }
 
