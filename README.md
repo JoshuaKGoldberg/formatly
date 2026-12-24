@@ -317,10 +317,11 @@ Formatters are detected based on the first match from, in order:
 1. Existence of the formatter's default supported config file name
 2. A `package.json` script running the formatter's format command, such as `deno fmt`
 3. A `package.json` script mentioning the formatter's name as a whole word, such as `deno task build`
-4. Well-known root-level `package.json` key
+4. Well-known root-level `package.json` or `package.yaml` key
 
 Config files are only searched for in the working directory unless a [`stopDirectory`](#resolveformatter) is provided.
-`package.json` is always searched for in the working directory and its parent directories.
+`package.json` and `package.yaml` are always searched for in the working directory and its parent directories.
+Only root-level keys are read from `package.yaml`, not scripts.
 
 ### Supported Formatters
 

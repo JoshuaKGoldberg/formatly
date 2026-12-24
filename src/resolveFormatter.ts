@@ -28,12 +28,7 @@ export async function resolveFormatter(
 		}
 	}
 
-	const packageData = await findPackage(cwd);
-	if (!packageData) {
-		return undefined;
-	}
-
-	const { scripts = {}, ...otherKeys } = packageData;
+	const { scripts = {}, ...otherKeys } = (await findPackage(cwd)) ?? {};
 
 	// Scripts running a format command are more telling than ones only
 	// mentioning a formatter, such as "deno test" in a Prettier project.
@@ -47,10 +42,13 @@ export async function resolveFormatter(
 		}
 	}
 
+	const packageYaml = await readPackageYaml(cwd);
+
 	for (const formatter of orderedFormatters) {
 		if (
 			"packageKey" in formatter.testers &&
-			formatter.testers.packageKey in otherKeys
+			(formatter.testers.packageKey in otherKeys ||
+				hasTopLevelYamlKey(packageYaml, formatter.testers.packageKey))
 		) {
 			return formatter;
 		}
@@ -67,6 +65,15 @@ function createStopDirectoryMatcher(stopDirectory: StopDirectory) {
 	const resolved = path.resolve(stopDirectory);
 
 	return (currentDirectory: string) => currentDirectory === resolved;
+}
+
+/**
+ * Only block style keys are found, to avoid depending on a YAML parser.
+ */
+function hasTopLevelYamlKey(yaml: string, key: string) {
+	return yaml
+		.split("\n")
+		.some((line) => /^(["']?)([\w-]+)\1\s*:(?:\s|$)/.exec(line)?.[2] === key);
 }
 
 function orderFormatters(order: FormatterName[] = []) {
@@ -102,6 +109,25 @@ async function readDirectory(directory: string) {
 			{ cause: error },
 		);
 	}
+}
+
+/**
+ * Reads the closest package.yaml, which pnpm and Prettier support as an alternative to package.json.
+ * @see https://github.com/JoshuaKGoldberg/formatly/issues/810
+ */
+async function readPackageYaml(cwd: string) {
+	for (const directory of walkUpDirectories(cwd, {
+		stopDirectory: (currentDirectory) =>
+			currentDirectory === path.dirname(currentDirectory),
+	})) {
+		try {
+			return await fs.readFile(path.join(directory, "package.yaml"), "utf8");
+		} catch {
+			// Keep looking in the parent directory.
+		}
+	}
+
+	return "";
 }
 
 function* walkUpDirectories(
