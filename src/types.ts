@@ -121,7 +121,7 @@ export interface Formatter {
 	testers: {
 		/**
 		 * Matches a config file's path relative to the directory it applies to.
-		 * That's just its name, unless it's in a .config directory.
+		 * That's just its name, unless it's in a .config directory, such as ".config/dprint.json".
 		 */
 		configFile: RegExp;
 

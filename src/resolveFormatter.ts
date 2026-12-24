@@ -74,6 +74,15 @@ function createStopDirectoryMatcher(stopDirectory: StopDirectory) {
 	return (currentDirectory: string) => currentDirectory === resolved;
 }
 
+async function isHomeDirectory(directory: string) {
+	try {
+		return (await fs.realpath(directory)) === (await fs.realpath(os.homedir()));
+	} catch {
+		// The home directory may be unknown or not exist, such as in containers.
+		return false;
+	}
+}
+
 function orderFormatters(order: FormatterName[] = []) {
 	const seen = new Set<FormatterName>();
 
@@ -115,7 +124,7 @@ async function readDirectory(directory: string) {
  * @see https://github.com/JoshuaKGoldberg/formatly/issues/809
  */
 async function readDotConfigDirectory(directory: string) {
-	if (path.resolve(directory) === os.homedir()) {
+	if (await isHomeDirectory(directory)) {
 		return [];
 	}
 

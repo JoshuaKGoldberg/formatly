@@ -1,16 +1,20 @@
 import * as os from "node:os";
 import * as path from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { formatters } from "./formatters/all.ts";
 import { resolveFormatter } from "./resolveFormatter.ts";
 import { FormatterName } from "./types.ts";
 
 const mockReaddir = vi.fn();
+const mockRealpath = vi.fn();
 
 vi.mock("node:fs/promises", () => ({
 	get readdir() {
 		return mockReaddir;
+	},
+	get realpath() {
+		return mockRealpath;
 	},
 }));
 
@@ -283,6 +287,29 @@ describe(resolveFormatter, () => {
 	});
 
 	describe("from .config directory", () => {
+		beforeEach(() => {
+			mockRealpath
+				.mockReset()
+				.mockImplementation((directory: string) =>
+					Promise.resolve(path.resolve(directory)),
+				);
+		});
+
+		it("resolves with dprint when a parent directory within stopDirectory has a .config/dprint.json", async () => {
+			const stopDirectory = path.join(path.resolve("/"), "repo");
+			mockReaddir
+				.mockResolvedValueOnce(["src"])
+				.mockResolvedValueOnce([".config", "child"])
+				.mockResolvedValueOnce(["dprint.json"]);
+
+			const formatter = await resolveFormatter(
+				path.join(stopDirectory, "child"),
+				{ stopDirectory },
+			);
+
+			expect(formatter?.name).toBe("dprint");
+		});
+
 		it.each(["dprint.json", "dprint.jsonc"])(
 			"resolves with dprint when .config/%s exists",
 			async (fileName) => {
@@ -318,6 +345,26 @@ describe(resolveFormatter, () => {
 
 			expect(await resolveFormatter(os.homedir())).toBeUndefined();
 			expect(mockReaddir).toHaveBeenCalledOnce();
+		});
+
+		it("resolves with undefined when a relative cwd links to the home directory", async () => {
+			mockReaddir.mockResolvedValueOnce([".config"]);
+			mockRealpath.mockResolvedValue("/real/home");
+			mockFindPackage.mockResolvedValueOnce(undefined);
+
+			expect(await resolveFormatter()).toBeUndefined();
+			expect(mockReaddir).toHaveBeenCalledOnce();
+		});
+
+		it("resolves with dprint when the home directory doesn't exist", async () => {
+			mockReaddir
+				.mockResolvedValueOnce([".config"])
+				.mockResolvedValueOnce(["dprint.json"]);
+			mockRealpath.mockRejectedValue(new Error("ENOENT"));
+
+			const formatter = await resolveFormatter();
+
+			expect(formatter?.name).toBe("dprint");
 		});
 
 		it("resolves from other files when .config can't be read as a directory", async () => {
