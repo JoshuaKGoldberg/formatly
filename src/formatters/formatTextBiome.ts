@@ -61,6 +61,10 @@ const inProcessFormatters = new Map<
 	Promise<InProcessFormatter | undefined>
 >();
 
+export function clearBiomeConfigCache() {
+	inProcessFormatters.clear();
+}
+
 async function createInProcessFormatter(
 	cwd: string,
 ): Promise<InProcessFormatter | undefined> {

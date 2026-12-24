@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { FormatterRunner } from "../types.ts";
 import { limitConcurrency } from "./limitConcurrency.ts";
+import { requirePrettier } from "./requirePrettier.ts";
 import { runPackageFormatterCommand } from "./runFormatterCommand.ts";
 import { wrapSafe } from "./wrapSafe.ts";
 
@@ -102,6 +103,9 @@ export const runPrettier: FormatterRunner = async ({
 			runner: "dry-run",
 		};
 	}
+
+	// The CLI shares its config cache with the main module, which can clear it.
+	requirePrettier(cwd);
 
 	return {
 		code: await runPrettierCli(prettierCli, [

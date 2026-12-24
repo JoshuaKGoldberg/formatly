@@ -86,6 +86,21 @@ npm i formatly
 
 The `formatly` package exports the functions used by the `formatly` CLI, as well as a `format` function for formatting text in memory and a `formatFiles` function for formatting or checking files on disk.
 
+#### `clearConfigCache`
+
+Clears formatter configs that were cached in memory, so that later calls load them again.
+
+```ts
+import { clearConfigCache } from "formatly";
+
+await clearConfigCache();
+```
+
+Long-lived processes, such as those with a watch mode, should call this after formatter config files change.
+Otherwise, Prettier and in-process Biome keep using the configs they first loaded.
+
+> Note: Node.js caches imported modules, so changes to JavaScript and TypeScript Prettier configs still need a new process.
+
 #### `format`
 
 Formats a `string` of text as if it were a file at a given path, without writing to disk.
