@@ -120,7 +120,7 @@ export interface Formatter {
 
 	/**
 	 * Files other than `testers.configFile` matches that can change the formatter's
-	 * output, such as ignore files. Some only do with certain formatter settings.
+	 * output, such as ignore files. Some only matter with certain settings.
 	 * Each is a `/`-separated path relative to a formatted file's directory, the
 	 * working directory, or any directory above those.
 	 */

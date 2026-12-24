@@ -6,57 +6,95 @@ import { promisify } from "node:util";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { linkPackage } from "../tests/linkPackage.ts";
-import { FormatterName } from "../types.ts";
+import { Formatter, FormatterName } from "../types.ts";
 import { formatters } from "./all.ts";
 
 // This test intentionally doesn't mock anything: it runs each formatter with
 // and without each of its related files to make sure they change its output.
 
-const editorconfig =
-	"root = true\n\n[*]\nindent_size = 7\nindent_style = space\n";
-const ignore = "index.ts\n";
-const unformatted = "function f(){return 1}\n";
+type Files = Record<string, string>;
 
-const dprintConfig = JSON.stringify({
-	plugins: ["../node_modules/@dprint/typescript/plugin.wasm"],
-});
+interface Project {
+	files: Files;
+	packages: string[];
 
-const relatedFileContents: Record<string, string> = {
-	".config/dprint.json": dprintConfig,
-	".config/dprint.jsonc": dprintConfig,
-	".editorconfig": editorconfig,
-	".git/info/exclude": ignore,
-	".gitignore": ignore,
-	".ignore": ignore,
-	".prettierignore": ignore,
-	"package.json": JSON.stringify({ prettier: { tabWidth: 7 } }),
-	"package.yaml": "prettier:\n  tabWidth: 7\n",
+	/**
+	 * Contents of each related file, and any files to use instead of the project's.
+	 */
+	relatedFiles: Record<string, { contents: string; files?: Files }>;
+}
+
+const editorconfig = {
+	contents: "root = true\n\n[*]\nindent_size = 7\nindent_style = space\n",
 };
+const ignore = { contents: "index.js\n" };
 
-const projects: Record<
-	FormatterName,
-	{ config: [string, unknown]; packages: string[] }
-> = {
+const projects: Record<FormatterName, Project> = {
 	biome: {
-		config: [
-			"biome.json",
-			{
+		files: {
+			"biome.json": JSON.stringify({
 				formatter: { useEditorconfig: true },
 				vcs: { clientKind: "git", enabled: true, useIgnoreFile: true },
-			},
-		],
+			}),
+		},
 		packages: ["@biomejs/biome"],
+		relatedFiles: {
+			".editorconfig": editorconfig,
+			".git/info/exclude": ignore,
+			".gitignore": ignore,
+			".ignore": ignore,
+			"package.json": {
+				contents: JSON.stringify({ type: "commonjs" }),
+				// Biome only parses with statements in CommonJS files.
+				files: { "biome.json": "{}", "index.js": "with(a){b}\n" },
+			},
+		},
 	},
-	deno: { config: ["deno.json", {}], packages: [] },
+	deno: {
+		files: { "deno.json": "{}" },
+		packages: [],
+		relatedFiles: {
+			".editorconfig": editorconfig,
+			".gitignore": ignore,
+			"package.json": {
+				contents: "{}",
+				// Deno doesn't look for a deno.json above a package.json.
+				files: { "../deno.json": JSON.stringify({ fmt: { indentWidth: 7 } }) },
+			},
+		},
+	},
 	dprint: {
-		config: [
-			"dprint.json",
-			{ plugins: ["./node_modules/@dprint/typescript/plugin.wasm"] },
-		],
+		files: {
+			"dprint.json": JSON.stringify({
+				plugins: ["./node_modules/@dprint/typescript/plugin.wasm"],
+			}),
+		},
 		packages: ["dprint", "@dprint/typescript"],
+		relatedFiles: { ".git/info/exclude": ignore, ".gitignore": ignore },
 	},
-	oxfmt: { config: [".oxfmtrc.json", {}], packages: ["oxfmt"] },
-	prettier: { config: [".prettierrc", {}], packages: ["prettier"] },
+	oxfmt: {
+		files: { ".oxfmtrc.json": "{}" },
+		packages: ["oxfmt"],
+		relatedFiles: {
+			".editorconfig": editorconfig,
+			".git/info/exclude": ignore,
+			".gitignore": ignore,
+			".prettierignore": ignore,
+		},
+	},
+	prettier: {
+		files: { ".prettierrc": "{}" },
+		packages: ["prettier"],
+		relatedFiles: {
+			".editorconfig": editorconfig,
+			".gitignore": ignore,
+			".prettierignore": ignore,
+			"package.json": {
+				contents: JSON.stringify({ prettier: { tabWidth: 7 } }),
+			},
+			"package.yaml": { contents: "prettier:\n  tabWidth: 7\n" },
+		},
+	},
 };
 
 const denoVersion = await promisify(execFile)("deno", ["--version"]).then(
@@ -75,9 +113,9 @@ afterEach(async () => {
 });
 
 async function formatProject(
-	formatter: (typeof formatters)[number],
+	formatter: Formatter,
 	projectName: string,
-	files: Record<string, string>,
+	files: Files,
 ) {
 	const project = path.join(directory, projectName);
 
@@ -90,16 +128,19 @@ async function formatProject(
 	for (const [file, contents] of Object.entries({
 		// Biome fails with vcs.useIgnoreFile when there's no ignore file to use.
 		".gitignore": "unrelated\n",
-		"index.ts": unformatted,
+		"index.js": "function f(){return 1}\n",
 		...files,
 	})) {
 		await fs.mkdir(path.dirname(path.join(project, file)), { recursive: true });
 		await fs.writeFile(path.join(project, file), contents);
 	}
 
-	await formatter.runner({ cwd: project, patterns: ["."] });
+	const result = await formatter.runner({ cwd: project, patterns: ["."] });
 
-	return await fs.readFile(path.join(project, "index.ts"), "utf8");
+	return {
+		result,
+		text: await fs.readFile(path.join(project, "index.js"), "utf8"),
+	};
 }
 
 function isSkipped(name: FormatterName, relatedFile: string) {
@@ -107,39 +148,38 @@ function isSkipped(name: FormatterName, relatedFile: string) {
 		return false;
 	}
 
+	if (!denoVersion) {
+		return true;
+	}
+
 	// Deno started reading .editorconfig files in 2.9.
-	const [major, minor] = denoVersion ?? [0, 0];
-	return (
-		!denoVersion ||
-		(relatedFile === ".editorconfig" &&
-			(major < 2 || (major === 2 && minor < 9)))
-	);
+	const [major, minor] = denoVersion;
+	return relatedFile === ".editorconfig" && major === 2 && minor < 9;
 }
 
-describe("relatedFiles (integration)", () => {
+// Windows runs formatters through npx, which can take several seconds each.
+describe("relatedFiles (integration)", { timeout: 30_000 }, () => {
 	describe.each(formatters)("$name", (formatter) => {
-		const [configFile, config] = projects[formatter.name].config;
+		const project = projects[formatter.name];
 
-		for (const relatedFile of formatter.relatedFiles) {
+		it("only lists files tested here", () => {
+			expect(formatter.relatedFiles).toEqual(Object.keys(project.relatedFiles));
+		});
+
+		for (const [relatedFile, related] of Object.entries(project.relatedFiles)) {
 			it.skipIf(isSkipped(formatter.name, relatedFile))(
 				`changes output when ${relatedFile} exists`,
 				async () => {
-					// dprint only looks in .config/ when there's no config file beside it.
-					const files: Record<string, string> = relatedFile.startsWith(
-						".config/",
-					)
-						? {}
-						: { [configFile]: JSON.stringify(config) };
+					const files = related.files ?? project.files;
 
-					const [withoutFile, withFile] = await Promise.all([
-						formatProject(formatter, "without", files),
-						formatProject(formatter, "with", {
-							...files,
-							[relatedFile]: relatedFileContents[relatedFile],
-						}),
-					]);
+					const withoutFile = await formatProject(formatter, "without", files);
+					const withFile = await formatProject(formatter, "with", {
+						...files,
+						[relatedFile]: related.contents,
+					});
 
-					expect(withFile).not.toBe(withoutFile);
+					expect(withFile.result).toMatchObject({ code: 0 });
+					expect(withFile.text).not.toBe(withoutFile.text);
 				},
 			);
 		}

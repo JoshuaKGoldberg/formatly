@@ -54,6 +54,7 @@ export const formatters = [
 			".git/info/exclude",
 			".gitignore",
 			".ignore",
+			"package.json",
 		],
 		runner: createRunPackageCommand({
 			args: ["format", "--no-errors-on-unmatched", "--write"],
@@ -85,7 +86,7 @@ export const formatters = [
 		}),
 		formatText: formatTextDeno,
 		name: "deno",
-		relatedFiles: [".editorconfig", ".gitignore"],
+		relatedFiles: [".editorconfig", ".gitignore", "package.json"],
 		runner: createRunCommand({
 			args: ["fmt"],
 			command: "deno",
@@ -110,12 +111,7 @@ export const formatters = [
 		}),
 		formatText: formatTextDprint,
 		name: "dprint",
-		relatedFiles: [
-			".config/dprint.json",
-			".config/dprint.jsonc",
-			".git/info/exclude",
-			".gitignore",
-		],
+		relatedFiles: [".git/info/exclude", ".gitignore"],
 		runner: createRunPackageCommand({
 			args: ["fmt", "--allow-no-files"],
 			command: "dprint",
