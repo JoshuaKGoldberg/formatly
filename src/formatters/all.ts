@@ -49,6 +49,12 @@ export const formatters = [
 		}),
 		formatText: formatTextBiome,
 		name: "biome",
+		relatedFiles: [
+			".editorconfig",
+			".git/info/exclude",
+			".gitignore",
+			".ignore",
+		],
 		runner: createRunPackageCommand({
 			args: ["format", "--no-errors-on-unmatched", "--write"],
 			command: "biome",
@@ -79,6 +85,7 @@ export const formatters = [
 		}),
 		formatText: formatTextDeno,
 		name: "deno",
+		relatedFiles: [".editorconfig", ".gitignore"],
 		runner: createRunCommand({
 			args: ["fmt"],
 			command: "deno",
@@ -103,6 +110,12 @@ export const formatters = [
 		}),
 		formatText: formatTextDprint,
 		name: "dprint",
+		relatedFiles: [
+			".config/dprint.json",
+			".config/dprint.jsonc",
+			".git/info/exclude",
+			".gitignore",
+		],
 		runner: createRunPackageCommand({
 			args: ["fmt", "--allow-no-files"],
 			command: "dprint",
@@ -125,6 +138,12 @@ export const formatters = [
 		}),
 		formatText: formatTextOxfmt,
 		name: "oxfmt",
+		relatedFiles: [
+			".editorconfig",
+			".git/info/exclude",
+			".gitignore",
+			".prettierignore",
+		],
 		runner: createRunPackageCommand({
 			args: ["--no-error-on-unmatched-pattern"],
 			command: "oxfmt",
@@ -147,6 +166,13 @@ export const formatters = [
 		}),
 		formatText: formatTextPrettier,
 		name: "prettier",
+		relatedFiles: [
+			".editorconfig",
+			".gitignore",
+			".prettierignore",
+			"package.json",
+			"package.yaml",
+		],
 		runner: runPrettier,
 		testers: {
 			configFile:

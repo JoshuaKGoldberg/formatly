@@ -251,6 +251,7 @@ const formatter = await resolveFormatter();
 //   checker: [Function],
 //   formatText: [Function],
 //   name: "prettier",
+//   relatedFiles: [ ... ],
 //   runner: [Function],
 //   testers: { ... }
 // }
@@ -307,8 +308,27 @@ Resolves with either:
   - `name: string`: English name of the formatter
   - `checker: FormatterChecker`: the function used to list which files aren't formatted
   - `formatText: FormatterTextRunner`: the function used to format text in memory
+  - `relatedFiles: readonly string[]`: [files other than config files that can change the formatter's output](#related-files)
   - `runner: FormatterRunner`: the function used to run the formatter on files
   - `testers: object`: strings and regular expressions used to test for the formatter
+
+##### Related Files
+
+Tools that cache formatting results can use a `Formatter`'s `testers.configFile` and `relatedFiles` to know when to format again.
+`testers.configFile` matches the names of the formatter's own config files, while `relatedFiles` lists the other files it may read:
+
+| Formatter | Related Files                                                                    |
+| --------- | -------------------------------------------------------------------------------- |
+| Biome     | `.editorconfig`, `.git/info/exclude`, `.gitignore`, `.ignore`                    |
+| deno fmt  | `.editorconfig`, `.gitignore`                                                    |
+| dprint    | `.config/dprint.json`, `.config/dprint.jsonc`, `.git/info/exclude`, `.gitignore` |
+| Oxfmt     | `.editorconfig`, `.git/info/exclude`, `.gitignore`, `.prettierignore`            |
+| Prettier  | `.editorconfig`, `.gitignore`, `.prettierignore`, `package.json`, `package.yaml` |
+
+Look for both in each formatted file's directory, the working directory, and every directory above those.
+Some related files only matter with certain formatter versions or settings, such as Biome's `vcs.useIgnoreFile`.
+
+> Note: Formatters' output can also change with files that aren't listed, including files imported or extended by config files, user-wide settings such as Git's `core.excludesFile`, and installed versions of the formatter and its plugins.
 
 ## Formatter Detection
 
