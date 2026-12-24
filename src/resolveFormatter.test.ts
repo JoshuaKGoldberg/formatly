@@ -1,3 +1,4 @@
+import * as os from "node:os";
 import * as path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
@@ -279,6 +280,55 @@ describe(resolveFormatter, () => {
 				);
 			},
 		);
+	});
+
+	describe("from .config directory", () => {
+		it.each(["dprint.json", "dprint.jsonc"])(
+			"resolves with dprint when .config/%s exists",
+			async (fileName) => {
+				mockReaddir
+					.mockResolvedValueOnce([".config", "src"])
+					.mockResolvedValueOnce([fileName]);
+
+				const formatter = await resolveFormatter("repo");
+
+				expect(formatter?.name).toBe("dprint");
+				expect(mockReaddir.mock.calls).toEqual([
+					["repo"],
+					[path.join("repo", ".config")],
+				]);
+			},
+		);
+
+		it.each([".dprint.json", "biome.json", "prettier.config.js"])(
+			"resolves with undefined when only .config/%s exists",
+			async (fileName) => {
+				mockReaddir
+					.mockResolvedValueOnce([".config"])
+					.mockResolvedValueOnce([fileName]);
+				mockFindPackage.mockResolvedValueOnce(undefined);
+
+				expect(await resolveFormatter()).toBeUndefined();
+			},
+		);
+
+		it("resolves with undefined without reading .config when it's in the home directory", async () => {
+			mockReaddir.mockResolvedValueOnce([".config"]);
+			mockFindPackage.mockResolvedValueOnce(undefined);
+
+			expect(await resolveFormatter(os.homedir())).toBeUndefined();
+			expect(mockReaddir).toHaveBeenCalledOnce();
+		});
+
+		it("resolves from other files when .config can't be read as a directory", async () => {
+			mockReaddir
+				.mockResolvedValueOnce([".config", ".prettierrc"])
+				.mockRejectedValueOnce(new Error("ENOTDIR: not a directory"));
+
+			const formatter = await resolveFormatter();
+
+			expect(formatter?.name).toBe("prettier");
+		});
 	});
 
 	describe("from package.json", () => {

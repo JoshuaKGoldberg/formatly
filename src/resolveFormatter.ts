@@ -1,5 +1,6 @@
 import { findPackage } from "fd-package-json";
 import * as fs from "node:fs/promises";
+import * as os from "node:os";
 import * as path from "node:path";
 
 import { formatters } from "./formatters/all.ts";
@@ -18,6 +19,10 @@ export async function resolveFormatter(
 
 	for (const directory of walkUpDirectories(cwd, options)) {
 		const children = await readDirectory(directory);
+
+		if (children.includes(".config")) {
+			children.push(...(await readDotConfigDirectory(directory)));
+		}
 
 		for (const formatter of orderedFormatters) {
 			for (const child of children) {
@@ -101,6 +106,25 @@ async function readDirectory(directory: string) {
 			`Could not read directory searching for a formatter config file: ${path.resolve(directory)}.`,
 			{ cause: error },
 		);
+	}
+}
+
+/**
+ * Some formatters treat a .config directory as part of its parent directory.
+ * The home directory's is excluded because it holds system configuration.
+ * @see https://github.com/JoshuaKGoldberg/formatly/issues/809
+ */
+async function readDotConfigDirectory(directory: string) {
+	if (path.resolve(directory) === os.homedir()) {
+		return [];
+	}
+
+	try {
+		const children = await fs.readdir(path.join(directory, ".config"));
+
+		return children.map((child) => `.config/${child}`);
+	} catch {
+		return [];
 	}
 }
 

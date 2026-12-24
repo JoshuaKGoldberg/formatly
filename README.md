@@ -320,6 +320,7 @@ Formatters are detected based on the first match from, in order:
 4. Well-known root-level `package.json` key
 
 Config files are only searched for in the working directory unless a [`stopDirectory`](#resolveformatter) is provided.
+dprint's config file is also searched for in each of those directories' `.config` directory, except for the home directory's.
 `package.json` is always searched for in the working directory and its parent directories.
 
 ### Supported Formatters
