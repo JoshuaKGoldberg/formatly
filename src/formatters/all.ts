@@ -64,8 +64,7 @@ export const formatters = [
 		checker: createCheckCommand({
 			args: (filePaths) => ["fmt", "--check", ...filePaths],
 			command: "deno",
-			matchedNoFiles: ({ stderr }) =>
-				/^error: No target files found/m.test(stripVTControlCharacters(stderr)),
+			matchedNoFiles: ({ stderr }) => stderr.includes("No target files found"),
 			parse: ({ stderr }) =>
 				Array.from(
 					stripVTControlCharacters(stderr).matchAll(/^from (.+):$/gm),

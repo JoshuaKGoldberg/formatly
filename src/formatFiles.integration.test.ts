@@ -123,6 +123,21 @@ describe("formatFiles check (integration)", () => {
 		},
 	);
 
+	it("resolves with the unformatted files when Prettier only logs a warning", async () => {
+		const report = await checkFiles(
+			"prettier",
+			{
+				".prettierrc.json": '{ "unknown": true }',
+				"unformatted.ts": unformatted,
+			},
+			["unformatted.ts"],
+		);
+
+		expect(report).toMatchObject({
+			changed: [path.join(directory, "unformatted.ts")],
+		});
+	});
+
 	it("resolves with an error when Prettier fails after listing an unformatted file", async () => {
 		const report = await checkFiles(
 			"prettier",
