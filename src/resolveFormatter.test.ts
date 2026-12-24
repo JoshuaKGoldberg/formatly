@@ -7,11 +7,15 @@ import { resolveFormatter } from "./resolveFormatter.ts";
 import { FormatterName } from "./types.ts";
 
 const mockReaddir = vi.fn();
+const mockReadFile = vi.fn();
 const mockRealpath = vi.fn();
 
 vi.mock("node:fs/promises", () => ({
 	get readdir() {
 		return mockReaddir;
+	},
+	get readFile() {
+		return mockReadFile;
 	},
 	get realpath() {
 		return mockRealpath;
@@ -28,6 +32,7 @@ vi.mock("fd-package-json", () => ({
 
 describe(resolveFormatter, () => {
 	beforeEach(() => {
+		mockReadFile.mockReset().mockRejectedValue(new Error("ENOENT"));
 		mockRealpath
 			.mockReset()
 			.mockImplementation((directory: string) =>
@@ -466,6 +471,70 @@ describe(resolveFormatter, () => {
 				);
 			},
 		);
+	});
+
+	describe("from package.yaml", () => {
+		it.each([
+			"prettier:\n  semi: false\n",
+			"name: example\r\nprettier: my-prettier-config\r\n",
+			'"prettier":\n  semi: false\n',
+			"'prettier' :\n  semi: false\n",
+		])(
+			"resolves with prettier when a top-level prettier key exists in %j",
+			async (yaml) => {
+				mockReaddir.mockResolvedValueOnce([]);
+				mockFindPackage.mockResolvedValueOnce(undefined);
+				mockReadFile.mockResolvedValueOnce(yaml);
+
+				const formatter = await resolveFormatter();
+
+				expect(formatter?.name).toBe("prettier");
+			},
+		);
+
+		it.each([
+			"devDependencies:\n  prettier: ^3.0.0\n",
+			"# prettier: true\n",
+			"prettier-config: true\n",
+			"prettier:config: true\n",
+			'"prettier: true\n',
+		])(
+			"resolves with undefined when no top-level prettier key exists in %j",
+			async (yaml) => {
+				mockReaddir.mockResolvedValueOnce([]);
+				mockFindPackage.mockResolvedValueOnce(undefined);
+				mockReadFile.mockResolvedValueOnce(yaml);
+
+				expect(await resolveFormatter()).toBeUndefined();
+			},
+		);
+
+		it("resolves with prettier when a parent directory's package.yaml has a prettier key", async () => {
+			const root = path.join(path.resolve("/"), "repo");
+			mockReaddir.mockResolvedValueOnce([]);
+			mockFindPackage.mockResolvedValueOnce({ name: "child" });
+			mockReadFile.mockImplementation((filePath) =>
+				filePath === path.join(root, "package.yaml")
+					? Promise.resolve("prettier:\n  semi: false\n")
+					: Promise.reject(new Error("ENOENT")),
+			);
+
+			const formatter = await resolveFormatter(path.join(root, "child"));
+
+			expect(formatter?.name).toBe("prettier");
+		});
+
+		it("resolves with another formatter when a package.json script runs it", async () => {
+			mockReaddir.mockResolvedValueOnce([]);
+			mockFindPackage.mockResolvedValueOnce({
+				scripts: { format: "dprint fmt" },
+			});
+			mockReadFile.mockResolvedValueOnce("prettier:\n  semi: false\n");
+
+			const formatter = await resolveFormatter();
+
+			expect(formatter?.name).toBe("dprint");
+		});
 	});
 
 	it("resolves with undefined when no config file, scripts, or package keys matched", async () => {
