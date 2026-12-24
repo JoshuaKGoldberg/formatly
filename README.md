@@ -332,13 +332,13 @@ Resolves with either:
 Tools that cache formatting results can use a `Formatter`'s `testers.configFile` and `relatedFiles` to know when to format again.
 `testers.configFile` matches the formatter's own config files, while `relatedFiles` lists paths of other files that can change its output:
 
-| Formatter | Related Files                                                                    |
-| --------- | -------------------------------------------------------------------------------- |
-| Biome     | `.editorconfig`, `.git/info/exclude`, `.gitignore`, `.ignore`, `package.json`    |
-| deno fmt  | `.editorconfig`, `.gitignore`, `package.json`                                    |
-| dprint    | `.git/info/exclude`, `.gitignore`                                                |
-| Oxfmt     | `.editorconfig`, `.git/info/exclude`, `.gitignore`, `.prettierignore`            |
-| Prettier  | `.editorconfig`, `.gitignore`, `.prettierignore`, `package.json`, `package.yaml` |
+| Formatter | Related Files                                                                         |
+| --------- | ------------------------------------------------------------------------------------- |
+| Biome     | `.editorconfig`, `.git/info/exclude`, `.gitignore`, `.ignore`, `package.json`         |
+| deno fmt  | `.editorconfig`, `.gitignore`, `package.json`                                         |
+| dprint    | `.git/info/exclude`, `.gitignore`                                                     |
+| Oxfmt     | `.editorconfig`, `.git/info/exclude`, `.gitignore`, `.prettierignore`, `package.json` |
+| Prettier  | `.editorconfig`, `.gitignore`, `.prettierignore`, `package.json`, `package.yaml`      |
 
 Look for both in each formatted file's directory, the working directory, and every directory above those.
 Some related files only matter with certain formatter versions or settings, such as Biome's `vcs.useIgnoreFile`.

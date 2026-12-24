@@ -139,6 +139,7 @@ export const formatters = [
 			".git/info/exclude",
 			".gitignore",
 			".prettierignore",
+			"package.json",
 		],
 		runner: createRunPackageCommand({
 			args: ["--no-error-on-unmatched-pattern"],

@@ -80,6 +80,14 @@ const projects: Record<FormatterName, Project> = {
 			".git/info/exclude": ignore,
 			".gitignore": ignore,
 			".prettierignore": ignore,
+			"package.json": {
+				contents: JSON.stringify({ type: "module" }),
+				// oxfmt can't load an ES module oxfmt.config.ts in a CommonJS package.
+				files: {
+					"../package.json": JSON.stringify({ type: "commonjs" }),
+					"oxfmt.config.ts": "export default { tabWidth: 7 };\n",
+				},
+			},
 		},
 	},
 	prettier: {
