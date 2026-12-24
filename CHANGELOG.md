@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.14.1](https://github.com/JoshuaKGoldberg/formatly/compare/0.14.0...0.14.1) (2026-12-24)
+
+### Bug Fixes
+
+- detect dprint from .config/dprint.json ([#812](https://github.com/JoshuaKGoldberg/formatly/issues/812)) ([1b91e1d](https://github.com/JoshuaKGoldberg/formatly/commit/1b91e1d608ebdce052a0dd026ccb5278cb4e2ab5)), closes [#809](https://github.com/JoshuaKGoldberg/formatly/issues/809)
+
 ## [0.14.0](https://github.com/JoshuaKGoldberg/formatly/compare/0.13.1...0.14.0) (2026-12-19)
 
 ### Features
