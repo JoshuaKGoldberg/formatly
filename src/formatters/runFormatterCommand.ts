@@ -33,6 +33,12 @@ export interface FormatCheckCommand {
 	differencesCode?: number;
 
 	/**
+	 * Whether the command only exited with the differences code because it can't
+	 * format any of the given files, such as when they're all excluded.
+	 */
+	matchedNoFiles?: (output: SpawnedOutput) => boolean;
+
+	/**
 	 * Parses the command's output into the paths of unformatted files.
 	 */
 	parse: (output: SpawnedOutput) => string[];
@@ -252,9 +258,10 @@ async function resolveRealPaths(filePaths: string[]) {
 async function spawnFormatterCheckCommand(
 	{
 		differencesCode = 1,
+		matchedNoFiles,
 		parse,
 		parseFailures,
-	}: Pick<FormatCheckCommand, "differencesCode" | "parse" | "parseFailures">,
+	}: Omit<FormatCheckCommand, "args" | "command">,
 	resolved: ResolvedCommand,
 	{ cwd, filePaths }: FormatterCheckerOptions,
 ): Promise<FormatFilesResult> {
@@ -283,9 +290,14 @@ async function spawnFormatterCheckCommand(
 		);
 		const realFilePaths = await resolveRealPaths(filePaths);
 
-		return {
-			changed: filePaths.filter((_, index) => listed.has(realFilePaths[index])),
-		};
+		const changed = filePaths.filter((_, index) =>
+			listed.has(realFilePaths[index]),
+		);
+
+		// Formatters also exit with the differences code on errors such as invalid configs.
+		if (output.code === 0 || changed.length || matchedNoFiles?.(output)) {
+			return { changed };
+		}
 	}
 
 	return { error: createOutputError(resolved.command, output) };
