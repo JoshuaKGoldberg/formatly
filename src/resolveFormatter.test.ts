@@ -27,6 +27,14 @@ vi.mock("fd-package-json", () => ({
 }));
 
 describe(resolveFormatter, () => {
+	beforeEach(() => {
+		mockRealpath
+			.mockReset()
+			.mockImplementation((directory: string) =>
+				Promise.resolve(path.resolve(directory)),
+			);
+	});
+
 	describe("cwd", () => {
 		it("defaults cwd to . when not provided", async () => {
 			mockReaddir.mockResolvedValueOnce(["totally", "unrelated"]);
@@ -287,14 +295,6 @@ describe(resolveFormatter, () => {
 	});
 
 	describe("from .config directory", () => {
-		beforeEach(() => {
-			mockRealpath
-				.mockReset()
-				.mockImplementation((directory: string) =>
-					Promise.resolve(path.resolve(directory)),
-				);
-		});
-
 		it("resolves with dprint when a parent directory within stopDirectory has a .config/dprint.json", async () => {
 			const stopDirectory = path.join(path.resolve("/"), "repo");
 			mockReaddir
