@@ -71,6 +71,7 @@ export const formatters = [
 		checker: createCheckCommand({
 			args: (filePaths) => ["fmt", "--check", ...filePaths],
 			command: "deno",
+			matchedNoFiles: ({ stderr }) => stderr.includes("No target files found"),
 			parse: ({ stderr }) =>
 				Array.from(
 					stripVTControlCharacters(stderr).matchAll(/^from (.+):$/gm),
@@ -160,6 +161,8 @@ export const formatters = [
 			],
 			command: "prettier",
 			parse: parseLines,
+			parseFailures: ({ stderr }) =>
+				stripVTControlCharacters(stderr).match(/^\[error\] .+$/gm) ?? [],
 		}),
 		formatText: formatTextPrettier,
 		name: "prettier",
