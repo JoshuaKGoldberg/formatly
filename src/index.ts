@@ -1,3 +1,4 @@
+export * from "./clearConfigCache.ts";
 export * from "./format.ts";
 export * from "./formatFiles.ts";
 export * from "./formatly.ts";
