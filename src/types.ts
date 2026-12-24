@@ -117,6 +117,14 @@ export interface Formatter {
 	checker: FormatterChecker;
 	formatText: FormatterTextRunner;
 	name: FormatterName;
+
+	/**
+	 * Files other than `testers.configFile` matches that can change the formatter's
+	 * output, such as ignore files. Some only matter with certain settings.
+	 * Each is a `/`-separated path relative to a formatted file's directory, the
+	 * working directory, or any directory above those.
+	 */
+	relatedFiles: readonly string[];
 	runner: FormatterRunner;
 	testers: {
 		/**

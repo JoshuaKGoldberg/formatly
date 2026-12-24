@@ -266,6 +266,7 @@ const formatter = await resolveFormatter();
 //   checker: [Function],
 //   formatText: [Function],
 //   name: "prettier",
+//   relatedFiles: [ ... ],
 //   runner: [Function],
 //   testers: { ... }
 // }
@@ -322,8 +323,32 @@ Resolves with either:
   - `name: string`: English name of the formatter
   - `checker: FormatterChecker`: the function used to list which files aren't formatted
   - `formatText: FormatterTextRunner`: the function used to format text in memory
+  - `relatedFiles: readonly string[]`: [files not matched by `testers.configFile` that can change the formatter's output](#related-files)
   - `runner: FormatterRunner`: the function used to run the formatter on files
   - `testers: object`: strings and regular expressions used to test for the formatter
+
+##### Related Files
+
+Tools that cache formatting results can use a `Formatter`'s `testers.configFile` and `relatedFiles` to know when to format again.
+`testers.configFile` matches the formatter's own config files, while `relatedFiles` lists paths of other files that can change its output:
+
+| Formatter | Related Files                                                                         |
+| --------- | ------------------------------------------------------------------------------------- |
+| Biome     | `.editorconfig`, `.git/info/exclude`, `.gitignore`, `.ignore`, `package.json`         |
+| deno fmt  | `.editorconfig`, `.gitignore`, `package.json`                                         |
+| dprint    | `.git/info/exclude`, `.gitignore`                                                     |
+| Oxfmt     | `.editorconfig`, `.git/info/exclude`, `.gitignore`, `.prettierignore`, `package.json` |
+| Prettier  | `.editorconfig`, `.gitignore`, `.prettierignore`, `package.json`, `package.yaml`      |
+
+Look for both in each formatted file's directory, the working directory, and every directory above those.
+Some related files only matter with certain formatter versions or settings, such as Biome's `vcs.useIgnoreFile`.
+
+These other files can also change a formatter's output, but aren't listed:
+
+- Files that config files import or extend, or that plugins and formatter options read, such as Tailwind CSS configs
+- Installed files of the formatter and its plugins
+- User-wide formatter configs, such as dprint's global config
+- `info/exclude` in Git worktrees and submodules, where it's outside the project's directory
 
 ## Formatter Detection
 
