@@ -108,7 +108,7 @@ export const formatters = [
 			command: "dprint",
 		}),
 		testers: {
-			configFile: /^\.?dprint\.jsonc?$/,
+			configFile: /^(?:\.config\/|\.)?dprint\.jsonc?$/,
 			formatScript: /(?<![\w-])dprint\s+(?:check|fmt)\b/,
 			script: /(?<![\w-])dprint(?![\w-])/,
 		},
