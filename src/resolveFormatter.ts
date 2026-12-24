@@ -71,7 +71,7 @@ function createStopDirectoryMatcher(stopDirectory: StopDirectory) {
  * Only finds keys that start a line, to avoid depending on a YAML parser.
  */
 function hasTopLevelYamlKey(yaml: string, key: string) {
-	return new RegExp(`^(["']?)${key}\\1[ \\t]*:(?:\\s|$)`, "m").test(yaml);
+	return new RegExp(`^(["']?)${key}\\1[ \\t]*:\\s`, "m").test(yaml);
 }
 
 function orderFormatters(order: FormatterName[] = []) {

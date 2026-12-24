@@ -18,7 +18,7 @@ afterEach(async () => {
 });
 
 describe("resolveFormatter (integration)", () => {
-	it("resolves with prettier when the closest package.yaml has a prettier key", async () => {
+	it("resolves with prettier when a closer package.yaml can't be read", async () => {
 		const child = path.join(directory, "child");
 		await fs.mkdir(path.join(child, "package.yaml"), { recursive: true });
 		await fs.writeFile(
