@@ -66,7 +66,8 @@
       "profile": "http://lishaduck.github.io",
       "contributions": [
         "bug",
-        "code"
+        "code",
+        "ideas"
       ]
     }
   ],
@@ -77,5 +78,6 @@
   ],
   "projectName": "formatly",
   "projectOwner": "JoshuaKGoldberg",
-  "repoType": "github"
+  "repoType": "github",
+  "commitConvention": "angular"
 }
