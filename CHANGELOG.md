@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.16.1](https://github.com/JoshuaKGoldberg/formatly/compare/0.16.0...0.16.1) (2026-12-24)
+
+### Bug Fixes
+
+- report formatter failures when checking files ([#818](https://github.com/JoshuaKGoldberg/formatly/issues/818)) ([7d70465](https://github.com/JoshuaKGoldberg/formatly/commit/7d70465e46c74b68cec5acac30a81bdac8e11df3)), closes [#816](https://github.com/JoshuaKGoldberg/formatly/issues/816)
+
 ## [0.16.0](https://github.com/JoshuaKGoldberg/formatly/compare/0.15.0...0.16.0) (2026-12-24)
 
 ### Features
