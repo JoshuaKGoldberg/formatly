@@ -1,5 +1,6 @@
 import { findPackage } from "fd-package-json";
 import * as fs from "node:fs/promises";
+import * as os from "node:os";
 import * as path from "node:path";
 
 import { formatters } from "./formatters/all.ts";
@@ -19,6 +20,10 @@ export async function resolveFormatter(
 	for (const directory of walkUpDirectories(cwd, options)) {
 		const children = await readDirectory(directory);
 
+		if (children.includes(".config")) {
+			children.push(...(await readDotConfigDirectory(directory)));
+		}
+
 		for (const formatter of orderedFormatters) {
 			for (const child of children) {
 				if (formatter.testers.configFile.test(child)) {
@@ -28,12 +33,7 @@ export async function resolveFormatter(
 		}
 	}
 
-	const packageData = await findPackage(cwd);
-	if (!packageData) {
-		return undefined;
-	}
-
-	const { scripts = {}, ...otherKeys } = packageData;
+	const { scripts = {}, ...otherKeys } = (await findPackage(cwd)) ?? {};
 
 	// Scripts running a format command are more telling than ones only
 	// mentioning a formatter, such as "deno test" in a Prettier project.
@@ -47,10 +47,13 @@ export async function resolveFormatter(
 		}
 	}
 
+	const packageYaml = await readPackageYaml(cwd);
+
 	for (const formatter of orderedFormatters) {
 		if (
 			"packageKey" in formatter.testers &&
-			formatter.testers.packageKey in otherKeys
+			(formatter.testers.packageKey in otherKeys ||
+				hasTopLevelYamlKey(packageYaml, formatter.testers.packageKey))
 		) {
 			return formatter;
 		}
@@ -67,6 +70,22 @@ function createStopDirectoryMatcher(stopDirectory: StopDirectory) {
 	const resolved = path.resolve(stopDirectory);
 
 	return (currentDirectory: string) => currentDirectory === resolved;
+}
+
+/**
+ * Only finds keys that start a line, to avoid depending on a YAML parser.
+ */
+function hasTopLevelYamlKey(yaml: string, key: string) {
+	return new RegExp(`^(["']?)${key}\\1[ \\t]*:\\s`, "m").test(yaml);
+}
+
+async function isHomeDirectory(directory: string) {
+	try {
+		return (await fs.realpath(directory)) === (await fs.realpath(os.homedir()));
+	} catch {
+		// The home directory may be unknown or not exist, such as in containers.
+		return false;
+	}
 }
 
 function orderFormatters(order: FormatterName[] = []) {
@@ -101,6 +120,44 @@ async function readDirectory(directory: string) {
 			`Could not read directory searching for a formatter config file: ${path.resolve(directory)}.`,
 			{ cause: error },
 		);
+	}
+}
+
+/**
+ * Reads the closest package.yaml, which pnpm and Prettier support as an alternative to package.json.
+ * @see https://github.com/JoshuaKGoldberg/formatly/issues/810
+ */
+async function readPackageYaml(cwd: string) {
+	for (const directory of walkUpDirectories(cwd, {
+		stopDirectory: (currentDirectory) =>
+			currentDirectory === path.dirname(currentDirectory),
+	})) {
+		try {
+			return await fs.readFile(path.join(directory, "package.yaml"), "utf8");
+		} catch {
+			// Keep looking in the parent directory.
+		}
+	}
+
+	return "";
+}
+
+/**
+ * Some formatters treat a .config directory as part of its parent directory.
+ * The home directory's is excluded because it holds system configuration.
+ * @see https://github.com/JoshuaKGoldberg/formatly/issues/809
+ */
+async function readDotConfigDirectory(directory: string) {
+	if (await isHomeDirectory(directory)) {
+		return [];
+	}
+
+	try {
+		const children = await fs.readdir(path.join(directory, ".config"));
+
+		return children.map((child) => `.config/${child}`);
+	} catch {
+		return [];
 	}
 }
 

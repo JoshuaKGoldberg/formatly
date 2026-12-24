@@ -86,6 +86,21 @@ npm i formatly
 
 The `formatly` package exports the functions used by the `formatly` CLI, as well as a `format` function for formatting text in memory and a `formatFiles` function for formatting or checking files on disk.
 
+#### `clearConfigCache`
+
+Clears formatter configs that were cached in memory, so that later calls load them again.
+
+```ts
+import { clearConfigCache } from "formatly";
+
+await clearConfigCache();
+```
+
+Long-lived processes, such as those with a watch mode, should call this after formatter config files change.
+Otherwise, Prettier and in-process Biome keep using the configs they first loaded.
+
+> Note: Node.js caches imported modules, so changes to JavaScript and TypeScript Prettier configs, shared configs, and plugins still need a new process.
+
 #### `format`
 
 Formats a `string` of text as if it were a file at a given path, without writing to disk.
@@ -342,10 +357,12 @@ Formatters are detected based on the first match from, in order:
 1. Existence of the formatter's default supported config file name
 2. A `package.json` script running the formatter's format command, such as `deno fmt`
 3. A `package.json` script mentioning the formatter's name as a whole word, such as `deno task build`
-4. Well-known root-level `package.json` key
+4. Well-known root-level `package.json` or `package.yaml` key
 
 Config files are only searched for in the working directory unless a [`stopDirectory`](#resolveformatter) is provided.
-`package.json` is always searched for in the working directory and its parent directories.
+`dprint.json` and `dprint.jsonc`, which dprint 0.64 and later also support in a `.config` directory, are searched for in each of those directories' `.config` too, except for the home directory's.
+The closest `package.json` and the closest `package.yaml` are always searched for in the working directory and its parent directories.
+Only root-level keys are read from `package.yaml`, not scripts.
 
 ### Supported Formatters
 
@@ -394,7 +411,7 @@ Thanks! 🧼
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/aleclarson"><img src="https://avatars.githubusercontent.com/u/1925840?v=4&size=100" width="100px" height="100px" alt="Alec Larson"/><br /><sub><b>Alec Larson</b></sub></a><br /><a href="#ideas-aleclarson" title="Ideas, Planning, & Feedback">🤔</a> <a href="https://github.com/JoshuaKGoldberg/formatly/commits?author=aleclarson" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://bjornlu.com"><img src="https://avatars.githubusercontent.com/u/34116392?v=4&size=100" width="100px" height="100px" alt="Bjorn Lu"/><br /><sub><b>Bjorn Lu</b></sub></a><br /><a href="#ideas-bluwy" title="Ideas, Planning, & Feedback">🤔</a> <a href="https://github.com/JoshuaKGoldberg/formatly/commits?author=bluwy" title="Code">💻</a> <a href="https://github.com/JoshuaKGoldberg/formatly/issues?q=author%3Abluwy" title="Bug reports">🐛</a></td>
-      <td align="center" valign="top" width="14.28%"><a href="http://lishaduck.github.io"><img src="https://avatars.githubusercontent.com/u/88557639?v=4&size=100" width="100px" height="100px" alt="Eli"/><br /><sub><b>Eli</b></sub></a><br /><a href="https://github.com/JoshuaKGoldberg/formatly/issues?q=author%3Alishaduck" title="Bug reports">🐛</a> <a href="https://github.com/JoshuaKGoldberg/formatly/commits?author=lishaduck" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="http://lishaduck.github.io"><img src="https://avatars.githubusercontent.com/u/88557639?v=4&size=100" width="100px" height="100px" alt="Eli"/><br /><sub><b>Eli</b></sub></a><br /><a href="https://github.com/JoshuaKGoldberg/formatly/issues?q=author%3Alishaduck" title="Bug reports">🐛</a> <a href="https://github.com/JoshuaKGoldberg/formatly/commits?author=lishaduck" title="Code">💻</a> <a href="#ideas-lishaduck" title="Ideas, Planning, & Feedback">🤔</a></td>
       <td align="center" valign="top" width="14.28%"><a href="http://www.joshuakgoldberg.com/"><img src="https://avatars.githubusercontent.com/u/3335181?v=4&size=100" width="100px" height="100px" alt="Josh Goldberg ✨"/><br /><sub><b>Josh Goldberg ✨</b></sub></a><br /><a href="https://github.com/JoshuaKGoldberg/formatly/commits?author=JoshuaKGoldberg" title="Code">💻</a> <a href="#content-JoshuaKGoldberg" title="Content">🖋</a> <a href="#ideas-JoshuaKGoldberg" title="Ideas, Planning, & Feedback">🤔</a> <a href="#infra-JoshuaKGoldberg" title="Infrastructure (Hosting, Build-Tools, etc)">🚇</a> <a href="#maintenance-JoshuaKGoldberg" title="Maintenance">🚧</a> <a href="#projectManagement-JoshuaKGoldberg" title="Project Management">📆</a> <a href="#tool-JoshuaKGoldberg" title="Tools">🔧</a> <a href="https://github.com/JoshuaKGoldberg/formatly/commits?author=JoshuaKGoldberg" title="Documentation">📖</a> <a href="https://github.com/JoshuaKGoldberg/formatly/issues?q=author%3AJoshuaKGoldberg" title="Bug reports">🐛</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://webpro.nl/"><img src="https://avatars.githubusercontent.com/u/456426?v=4&size=100" width="100px" height="100px" alt="Lars Kappert"/><br /><sub><b>Lars Kappert</b></sub></a><br /><a href="https://github.com/JoshuaKGoldberg/formatly/issues?q=author%3Awebpro" title="Bug reports">🐛</a> <a href="https://github.com/JoshuaKGoldberg/formatly/commits?author=webpro" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/rubiesonthesky"><img src="https://avatars.githubusercontent.com/u/2591240?v=4&size=100" width="100px" height="100px" alt="rubiesonthesky"/><br /><sub><b>rubiesonthesky</b></sub></a><br /><a href="https://github.com/JoshuaKGoldberg/formatly/issues?q=author%3Arubiesonthesky" title="Bug reports">🐛</a></td>

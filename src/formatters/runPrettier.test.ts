@@ -62,6 +62,7 @@ describe(runPrettier, () => {
 
 		expect(mockRequire.mock.calls).toEqual([
 			["prettier/internal/legacy-cli.mjs"],
+			["prettier"],
 		]);
 		expect(mockRunPackageFormatterCommand).not.toHaveBeenCalled();
 		expect(mockPrettierCli.run).toHaveBeenCalledWith([
@@ -138,6 +139,7 @@ describe(runPrettier, () => {
 		expect(mockRequire.mock.calls).toEqual([
 			["prettier/internal/legacy-cli.mjs"],
 			["prettier/internal/cli.mjs"],
+			["prettier"],
 		]);
 		expect(mockRunPackageFormatterCommand).not.toHaveBeenCalled();
 		expect(mockPrettierCli.run).toHaveBeenCalledWith([

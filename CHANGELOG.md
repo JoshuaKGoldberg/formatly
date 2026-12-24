@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.15.0](https://github.com/JoshuaKGoldberg/formatly/compare/0.14.1...0.15.0) (2026-12-24)
+
+### Features
+
+- add clearConfigCache ([#814](https://github.com/JoshuaKGoldberg/formatly/issues/814)) ([730972f](https://github.com/JoshuaKGoldberg/formatly/commit/730972ff31c55ac5cf163067624771fc5afa4e81)), closes [#811](https://github.com/JoshuaKGoldberg/formatly/issues/811)
+
+### Bug Fixes
+
+- detect Prettier from package.yaml ([#813](https://github.com/JoshuaKGoldberg/formatly/issues/813)) ([642ceb0](https://github.com/JoshuaKGoldberg/formatly/commit/642ceb0073dcd01119623aae500aff6c5c15bbda)), closes [#810](https://github.com/JoshuaKGoldberg/formatly/issues/810)
+
+## [0.14.1](https://github.com/JoshuaKGoldberg/formatly/compare/0.14.0...0.14.1) (2026-12-24)
+
+### Bug Fixes
+
+- detect dprint from .config/dprint.json ([#812](https://github.com/JoshuaKGoldberg/formatly/issues/812)) ([1b91e1d](https://github.com/JoshuaKGoldberg/formatly/commit/1b91e1d608ebdce052a0dd026ccb5278cb4e2ab5)), closes [#809](https://github.com/JoshuaKGoldberg/formatly/issues/809)
+
 ## [0.14.0](https://github.com/JoshuaKGoldberg/formatly/compare/0.13.1...0.14.0) (2026-12-19)
 
 ### Features

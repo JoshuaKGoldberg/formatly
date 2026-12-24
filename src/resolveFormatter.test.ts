@@ -1,15 +1,24 @@
+import * as os from "node:os";
 import * as path from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { formatters } from "./formatters/all.ts";
 import { resolveFormatter } from "./resolveFormatter.ts";
 import { FormatterName } from "./types.ts";
 
 const mockReaddir = vi.fn();
+const mockReadFile = vi.fn();
+const mockRealpath = vi.fn();
 
 vi.mock("node:fs/promises", () => ({
 	get readdir() {
 		return mockReaddir;
+	},
+	get readFile() {
+		return mockReadFile;
+	},
+	get realpath() {
+		return mockRealpath;
 	},
 }));
 
@@ -22,6 +31,15 @@ vi.mock("fd-package-json", () => ({
 }));
 
 describe(resolveFormatter, () => {
+	beforeEach(() => {
+		mockReadFile.mockReset().mockRejectedValue(new Error("ENOENT"));
+		mockRealpath
+			.mockReset()
+			.mockImplementation((directory: string) =>
+				Promise.resolve(path.resolve(directory)),
+			);
+	});
+
 	describe("cwd", () => {
 		it("defaults cwd to . when not provided", async () => {
 			mockReaddir.mockResolvedValueOnce(["totally", "unrelated"]);
@@ -281,6 +299,90 @@ describe(resolveFormatter, () => {
 		);
 	});
 
+	describe("from .config directory", () => {
+		it("resolves with dprint when a parent directory within stopDirectory has a .config/dprint.json", async () => {
+			const stopDirectory = path.join(path.resolve("/"), "repo");
+			mockReaddir
+				.mockResolvedValueOnce(["src"])
+				.mockResolvedValueOnce([".config", "child"])
+				.mockResolvedValueOnce(["dprint.json"]);
+
+			const formatter = await resolveFormatter(
+				path.join(stopDirectory, "child"),
+				{ stopDirectory },
+			);
+
+			expect(formatter?.name).toBe("dprint");
+		});
+
+		it.each(["dprint.json", "dprint.jsonc"])(
+			"resolves with dprint when .config/%s exists",
+			async (fileName) => {
+				mockReaddir
+					.mockResolvedValueOnce([".config", "src"])
+					.mockResolvedValueOnce([fileName]);
+
+				const formatter = await resolveFormatter("repo");
+
+				expect(formatter?.name).toBe("dprint");
+				expect(mockReaddir.mock.calls).toEqual([
+					["repo"],
+					[path.join("repo", ".config")],
+				]);
+			},
+		);
+
+		it.each([".dprint.json", "biome.json", "prettier.config.js"])(
+			"resolves with undefined when only .config/%s exists",
+			async (fileName) => {
+				mockReaddir
+					.mockResolvedValueOnce([".config"])
+					.mockResolvedValueOnce([fileName]);
+				mockFindPackage.mockResolvedValueOnce(undefined);
+
+				expect(await resolveFormatter()).toBeUndefined();
+			},
+		);
+
+		it("resolves with undefined without reading .config when it's in the home directory", async () => {
+			mockReaddir.mockResolvedValueOnce([".config"]);
+			mockFindPackage.mockResolvedValueOnce(undefined);
+
+			expect(await resolveFormatter(os.homedir())).toBeUndefined();
+			expect(mockReaddir).toHaveBeenCalledOnce();
+		});
+
+		it("resolves with undefined when a relative cwd links to the home directory", async () => {
+			mockReaddir.mockResolvedValueOnce([".config"]);
+			mockRealpath.mockResolvedValue("/real/home");
+			mockFindPackage.mockResolvedValueOnce(undefined);
+
+			expect(await resolveFormatter()).toBeUndefined();
+			expect(mockReaddir).toHaveBeenCalledOnce();
+		});
+
+		it("resolves with dprint when the home directory doesn't exist", async () => {
+			mockReaddir
+				.mockResolvedValueOnce([".config"])
+				.mockResolvedValueOnce(["dprint.json"]);
+			mockRealpath.mockRejectedValue(new Error("ENOENT"));
+
+			const formatter = await resolveFormatter();
+
+			expect(formatter?.name).toBe("dprint");
+		});
+
+		it("resolves from other files when .config can't be read as a directory", async () => {
+			mockReaddir
+				.mockResolvedValueOnce([".config", ".prettierrc"])
+				.mockRejectedValueOnce(new Error("ENOTDIR: not a directory"));
+
+			const formatter = await resolveFormatter();
+
+			expect(formatter?.name).toBe("prettier");
+		});
+	});
+
 	describe("from package.json", () => {
 		it("resolves with undefined when no config file matches and a package.json cannot be found", async () => {
 			mockReaddir.mockResolvedValueOnce(["totally", "unrelated"]);
@@ -369,6 +471,70 @@ describe(resolveFormatter, () => {
 				);
 			},
 		);
+	});
+
+	describe("from package.yaml", () => {
+		it.each([
+			"prettier:\n  semi: false\n",
+			"name: example\r\nprettier: my-prettier-config\r\n",
+			'"prettier":\n  semi: false\n',
+			"'prettier' :\n  semi: false\n",
+		])(
+			"resolves with prettier when a top-level prettier key exists in %j",
+			async (yaml) => {
+				mockReaddir.mockResolvedValueOnce([]);
+				mockFindPackage.mockResolvedValueOnce(undefined);
+				mockReadFile.mockResolvedValueOnce(yaml);
+
+				const formatter = await resolveFormatter();
+
+				expect(formatter?.name).toBe("prettier");
+			},
+		);
+
+		it.each([
+			"devDependencies:\n  prettier: ^3.0.0\n",
+			"# prettier: true\n",
+			"prettier-config: true\n",
+			"prettier:config: true\n",
+			'"prettier: true\n',
+		])(
+			"resolves with undefined when no top-level prettier key exists in %j",
+			async (yaml) => {
+				mockReaddir.mockResolvedValueOnce([]);
+				mockFindPackage.mockResolvedValueOnce(undefined);
+				mockReadFile.mockResolvedValueOnce(yaml);
+
+				expect(await resolveFormatter()).toBeUndefined();
+			},
+		);
+
+		it("resolves with prettier when a parent directory's package.yaml has a prettier key", async () => {
+			const root = path.join(path.resolve("/"), "repo");
+			mockReaddir.mockResolvedValueOnce([]);
+			mockFindPackage.mockResolvedValueOnce({ name: "child" });
+			mockReadFile.mockImplementation((filePath) =>
+				filePath === path.join(root, "package.yaml")
+					? Promise.resolve("prettier:\n  semi: false\n")
+					: Promise.reject(new Error("ENOENT")),
+			);
+
+			const formatter = await resolveFormatter(path.join(root, "child"));
+
+			expect(formatter?.name).toBe("prettier");
+		});
+
+		it("resolves with another formatter when a package.json script runs it", async () => {
+			mockReaddir.mockResolvedValueOnce([]);
+			mockFindPackage.mockResolvedValueOnce({
+				scripts: { format: "dprint fmt" },
+			});
+			mockReadFile.mockResolvedValueOnce("prettier:\n  semi: false\n");
+
+			const formatter = await resolveFormatter();
+
+			expect(formatter?.name).toBe("dprint");
+		});
 	});
 
 	it("resolves with undefined when no config file, scripts, or package keys matched", async () => {
