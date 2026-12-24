@@ -403,6 +403,7 @@ describe(resolveFormatter, () => {
 			"# prettier: true\n",
 			"prettier-config: true\n",
 			"prettier:config: true\n",
+			'"prettier: true\n',
 		])(
 			"resolves with undefined when no top-level prettier key exists in %j",
 			async (yaml) => {

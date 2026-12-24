@@ -320,7 +320,7 @@ Formatters are detected based on the first match from, in order:
 4. Well-known root-level `package.json` or `package.yaml` key
 
 Config files are only searched for in the working directory unless a [`stopDirectory`](#resolveformatter) is provided.
-`package.json` and `package.yaml` are always searched for in the working directory and its parent directories.
+The closest `package.json` and the closest `package.yaml` are always searched for in the working directory and its parent directories.
 Only root-level keys are read from `package.yaml`, not scripts.
 
 ### Supported Formatters
