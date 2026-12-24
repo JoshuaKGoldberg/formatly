@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.16.0](https://github.com/JoshuaKGoldberg/formatly/compare/0.15.0...0.16.0) (2026-12-24)
+
+### Features
+
+- add `relatedFiles` list to formatter data ([#817](https://github.com/JoshuaKGoldberg/formatly/issues/817)) ([515d042](https://github.com/JoshuaKGoldberg/formatly/commit/515d0427ae49e969b394b0ea51529d786a0f93b9)), closes [#808](https://github.com/JoshuaKGoldberg/formatly/issues/808)
+
 ## [0.15.0](https://github.com/JoshuaKGoldberg/formatly/compare/0.14.1...0.15.0) (2026-12-24)
 
 ### Features
