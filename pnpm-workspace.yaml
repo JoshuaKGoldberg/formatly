@@ -1,2 +1,4 @@
 allowBuilds:
   dprint: false
+minimumReleaseAgeExclude:
+  - create-typescript-app@2.94.2
