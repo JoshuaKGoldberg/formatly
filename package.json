@@ -1,6 +1,6 @@
 {
 	"name": "formatly",
-	"version": "0.16.1",
+	"version": "0.16.2",
 	"description": "Formats your code with whatever formatter your project is already using. 🧼",
 	"repository": {
 		"type": "git",

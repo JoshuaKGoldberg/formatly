@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.16.2](https://github.com/JoshuaKGoldberg/formatly/compare/0.16.1...0.16.2) (2026-12-25)
+
+### Bug Fixes
+
+- **deps:** update dependency parse-standard-args to ^0.7.0 ([#826](https://github.com/JoshuaKGoldberg/formatly/issues/826)) ([2a20c8a](https://github.com/JoshuaKGoldberg/formatly/commit/2a20c8a2cb001d3e02e798baae8a3dd85fdd24e5))
+
 ## [0.16.1](https://github.com/JoshuaKGoldberg/formatly/compare/0.16.0...0.16.1) (2026-12-24)
 
 ### Bug Fixes
